@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Festive Holiday Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a472a 0%, #2d5a3d 50%, #1a472a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Festive snowflake animation */
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -10vh;
+            color: #ffffff;
+            font-size: 1.5em;
+            opacity: 0.8;
+            pointer-events: none;
+            animation: snowfall linear infinite;
+            z-index: 1;
+        }
+
+        .snowflake:nth-child(1) { left: 10%; animation-duration: 10s; animation-delay: 0s; }
+        .snowflake:nth-child(2) { left: 20%; animation-duration: 12s; animation-delay: 2s; }
+        .snowflake:nth-child(3) { left: 30%; animation-duration: 14s; animation-delay: 4s; }
+        .snowflake:nth-child(4) { left: 40%; animation-duration: 11s; animation-delay: 1s; }
+        .snowflake:nth-child(5) { left: 50%; animation-duration: 13s; animation-delay: 3s; }
+        .snowflake:nth-child(6) { left: 60%; animation-duration: 15s; animation-delay: 5s; }
+        .snowflake:nth-child(7) { left: 70%; animation-duration: 12s; animation-delay: 2.5s; }
+        .snowflake:nth-child(8) { left: 80%; animation-duration: 11s; animation-delay: 1.5s; }
+        .snowflake:nth-child(9) { left: 90%; animation-duration: 13s; animation-delay: 4s; }
+
+        .container {
+            position: relative;
+            z-index: 10;
+        }
+
+        .calculator {
+            background: linear-gradient(135deg, #c41e3a 0%, #165b33 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            max-width: 400px;
+            width: 100%;
+            border: 3px solid #ffd700;
+        }
+
+        .calculator-header {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .calculator-header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .calculator-header p {
+            font-size: 14px;
+            opacity: 0.9;
+            letter-spacing: 1px;
+        }
+
+        .display-container {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.5);
+            border: 2px solid #ffd700;
+        }
+
+        .display {
+            background: #0d0d0d;
+            color: #00ff00;
+            font-size: 32px;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: right;
+            word-wrap: break-word;
+            word-break: break-all;
+            min-height: 50px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
+            border: 1px solid #00ff00;
+        }
+
+        .previous-operand {
+            color: #888;
+            font-size: 18px;
+            min-height: 24px;
+            margin-bottom: 5px;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:focus-visible {
+            outline: 3px solid #ffd700;
+            outline-offset: 2px;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .number-btn {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+            color: #1a1a1a;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .number-btn:hover {
+            background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .operator-btn {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #1a1a1a;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .operator-btn:hover {
+            background: linear-gradient(135deg, #ffed4e 0%, #ffff66 100%);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8787 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            grid-column: span 2;
+        }
+
+        .clear-btn:hover {
+            background: linear-gradient(135deg, #ff8787 0%, #ff9999 100%);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .equals-btn {
+            background: linear-gradient(135deg, #00d084 0%, #00ff88 100%);
+            color: #1a1a1a;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            grid-column: span 2;
+            font-size: 20px;
+        }
+
+        .equals-btn:hover {
+            background: linear-gradient(135deg, #00ff88 0%, #33ffaa 100%);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .decimal-btn {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+            color: #1a1a1a;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .decimal-btn:hover {
+            background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #ff9800 0%, #ffb74d 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .delete-btn:hover {
+            background: linear-gradient(135deg, #ffb74d 0%, #ffcc80 100%);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #ffd700;
+            font-size: 12px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Accessibility: Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            .snowflake {
+                animation: none;
+                display: none;
+            }
+
+            button {
+                transition: none;
+            }
+
+            button:active {
+                transform: none;
+            }
+
+            button:hover {
+                transform: none;
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .calculator {
+                padding: 20px;
+            }
+
+            .calculator-header h1 {
+                font-size: 24px;
+            }
+
+            button {
+                padding: 14px;
+                font-size: 16px;
+                min-height: 50px;
+            }
+
+            .display {
+                font-size: 28px;
+                padding: 12px;
+            }
+
+            .previous-operand {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Festive snowflakes -->
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+
+    <div class="container">
+        <div class="calculator">
+            <div class="calculator-header">
+                <h1>🎄 Holiday Calculator 🎄</h1>
+                <p>Festive Math Magic</p>
+            </div>
+
+            <div class="display-container">
+                <div class="previous-operand" id="previousOperand" aria-live="polite"></div>
+                <div class="display" id="display" role="status" aria-label="Calculator display" aria-live="assertive">0</div>
+            </div>
+
+            <div class="buttons-grid">
+                <!-- Row 1 -->
+                <button class="clear-btn" id="clearBtn" aria-label="Clear all">C</button>
+                <button class="delete-btn" id="deleteBtn" aria-label="Delete last digit">DEL</button>
+                <button class="operator-btn" id="divideBtn" aria-label="Divide">÷</button>
+
+                <!-- Row 2 -->
+                <button class="number-btn" id="btn7" aria-label="Number 7">7</button>
+                <button class="number-btn" id="btn8" aria-label="Number 8">8</button>
+                <button class="number-btn" id="btn9" aria-label="Number 9">9</button>
+                <button class="operator-btn" id="multiplyBtn" aria-label="Multiply">×</button>
+
+                <!-- Row 3 -->
+                <button class="number-btn" id="btn4" aria-label="Number 4">4</button>
+                <button class="number-btn" id="btn5" aria-label="Number 5">5</button>
+                <button class="number-btn" id="btn6" aria-label="Number 6">6</button>
+                <button class="operator-btn" id="subtractBtn" aria-label="Subtract">−</button>
+
+                <!-- Row 4 -->
+                <button class="number-btn" id="btn1" aria-label="Number 1">1</button>
+                <button class="number-btn" id="btn2" aria-label="Number 2">2</button>
+                <button class="number-btn" id="btn3" aria-label="Number 3">3</button>
+                <button class="operator-btn" id="addBtn" aria-label="Add">+</button>
+
+                <!-- Row 5 -->
+                <button class="number-btn" id="btn0" aria-label="Number 0">0</button>
+                <button class="decimal-btn" id="decimalBtn" aria-label="Decimal point">.</button>
+                <button class="equals-btn" id="equalsBtn" aria-label="Calculate equals">= </button>
+            </div>
+
+            <div class="footer">
+                <p>✨ Spread Holiday Cheer with Math ✨</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class Calculator {
+            constructor(previousOperandElement, currentOperandElement) {
+                this.previousOperandElement = previousOperandElement;
+                this.currentOperandElement = currentOperandElement;
+                this.clear();
+            }
+
+            clear() {
+                this.currentOperand = '';
+                this.previousOperand = '';
+                this.operation = undefined;
+                this.updateDisplay();
+            }
+
+            delete() {
+                this.currentOperand = this.currentOperand.toString().slice(0, -1);
+                this.updateDisplay();
+            }
+
+            appendNumber(number) {
+                if (number === '.' && this.currentOperand.includes('.')) return;
+                this.currentOperand = this.currentOperand.toString() + number.toString();
+                this.updateDisplay();
+            }
+
+            chooseOperation(operation) {
+                if (this.currentOperand === '') return;
+                if (this.previousOperand !== '') {
+                    this.compute();
+                }
+                this.operation = operation;
+                this.previousOperand = this.currentOperand;
+                this.currentOperand = '';
+                this.updateDisplay();
+            }
+
+            compute() {
+                let computation;
+                const prev = parseFloat(this.previousOperand);
+                const current = parseFloat(this.currentOperand);
+                if (isNaN(prev) || isNaN(current)) return;
+
+                switch (this.operation) {
+                    case '+':
+                        computation = prev + current;
+                        break;
+                    case '−':
+                        computation = prev - current;
+                        break;
+                    case '×':
+                        computation = prev * current;
+                        break;
+                    case '÷':
+                        if (current === 0) {
+                            alert('Cannot divide by zero! 🎅 says: "That\'s not very festive!"');
+                            this.clear();
+                            return;
+                        }
+                        computation = prev / current;
+                        break;
+                    default:
+                        return;
+                }
+
+                this.currentOperand = computation;
+                this.operation = undefined;
+                this.previousOperand = '';
+                this.updateDisplay();
+            }
+
+            updateDisplay() {
+                this.currentOperandElement.innerText = this.currentOperand || '0';
+                if (this.operation != null) {
+                    this.previousOperandElement.innerText = `${this.previousOperand} ${this.operation}`;
+                } else {
+                    this.previousOperandElement.innerText = '';
+                }
+            }
+        }
+
+        // Initialize calculator
+        const previousOperandElement = document.getElementById('previousOperand');
+        const currentOperandElement = document.getElementById('display');
+        const calculator = new Calculator(previousOperandElement, currentOperandElement);
+
+        // Number buttons
+        const numberButtons = document.querySelectorAll('[id^="btn"]');
+        numberButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const number = button.innerText;
+                calculator.appendNumber(number);
+            });
+        });
+
+        // Decimal button
+        document.getElementById('decimalBtn').addEventListener('click', () => {
+            calculator.appendNumber('.');
+        });
+
+        // Operation buttons
+        document.getElementById('addBtn').addEventListener('click', () => {
+            calculator.chooseOperation('+');
+        });
+
+        document.getElementById('subtractBtn').addEventListener('click', () => {
+            calculator.chooseOperation('−');
+        });
+
+        document.getElementById('multiplyBtn').addEventListener('click', () => {
+            calculator.chooseOperation('×');
+        });
+
+        document.getElementById('divideBtn').addEventListener('click', () => {
+            calculator.chooseOperation('÷');
+        });
+
+        // Clear button
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            calculator.clear();
+        });
+
+        // Delete button
+        document.getElementById('deleteBtn').addEventListener('click', () => {
+            calculator.delete();
+        });
+
+        // Equals button
+        document.getElementById('equalsBtn').addEventListener('click', () => {
+            calculator.compute();
+        });
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+                calculator.appendNumber(e.key);
+            } else if (e.key === '.') {
+                calculator.appendNumber('.');
+            } else if (e.key === '+') {
+                calculator.chooseOperation('+');
+            } else if (e.key === '-') {
+                calculator.chooseOperation('−');
+            } else if (e.key === '*') {
+                e.preventDefault();
+                calculator.chooseOperation('×');
+            } else if (e.key === '/') {
+                e.preventDefault();
+                calculator.chooseOperation('÷');
+            } else if (e.key === 'Enter' || e.key === '=') {
+                e.preventDefault();
+                calculator.compute();
+            } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                calculator.delete();
+            } else if (e.key === 'Escape') {
+                calculator.clear();
+            }
+        });
+    </script>
+</body>
+</html>
