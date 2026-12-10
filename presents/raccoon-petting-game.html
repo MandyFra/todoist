@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raccoon Petting Game - Interactive Fun</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        main {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .raccoon-area {
+            position: relative;
+            width: 300px;
+            height: 350px;
+            background: linear-gradient(180deg, #e8f4f8 0%, #d4e8f0 100%);
+            border-radius: 20px;
+            border: 3px solid #667eea;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .raccoon-area:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .raccoon-area:focus-visible {
+            outline: 3px solid #764ba2;
+            outline-offset: 2px;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .mood-indicator {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .mood-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcf7f);
+            width: 100%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            min-height: 44px;
+            min-width: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:focus-visible {
+            outline: 3px solid #764ba2;
+            outline-offset: 2px;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary:focus-visible {
+            outline: 3px solid #764ba2;
+            outline-offset: 2px;
+        }
+
+        .feedback-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            pointer-events: none;
+            z-index: 1000;
+            animation: popUp 0.6s ease-out forwards;
+        }
+
+        @keyframes popUp {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -60%);
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -40%);
+            }
+        }
+
+        .tail-wag {
+            animation: tailWag 0.4s ease-in-out;
+        }
+
+        @keyframes tailWag {
+            0%, 100% {
+                transform: rotate(0deg);
+            }
+            25% {
+                transform: rotate(-15deg);
+            }
+            75% {
+                transform: rotate(15deg);
+            }
+        }
+
+        .bounce {
+            animation: bounce 0.5s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .blink {
+            animation: blink 0.3s ease-in-out;
+        }
+
+        @keyframes blink {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .heart-float {
+            position: absolute;
+            font-size: 2em;
+            animation: float 1s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% {
+                opacity: 1;
+                transform: translateY(0) translateX(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-80px) translateX(20px);
+            }
+        }
+
+        .treats-section {
+            background: #fff9e6;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px dashed #ffd93d;
+        }
+
+        .treats-label {
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .treats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 10px;
+        }
+
+        .treat-btn {
+            padding: 10px;
+            background: white;
+            border: 2px solid #ffd93d;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.5em;
+            transition: all 0.3s ease;
+            min-height: 50px;
+        }
+
+        .treat-btn:hover {
+            transform: scale(1.1);
+            background: #ffd93d;
+        }
+
+        .treat-btn:focus-visible {
+            outline: 3px solid #764ba2;
+            outline-offset: 2px;
+        }
+
+        .achievement {
+            background: linear-gradient(135deg, #ffd93d 0%, #ff6b6b 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 10px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .raccoon-area {
+                width: 250px;
+                height: 300px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>🦝 Raccoon Petting Game</h1>
+        <p class="subtitle">Click or hover to pet the raccoon!</p>
+
+        <div class="game-container">
+            <div class="raccoon-area" id="raccoonArea" tabindex="0" role="button" aria-label="Raccoon character - click or press Enter to pet">
+                <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Body -->
+                    <ellipse cx="100" cy="140" rx="50" ry="60" fill="#8B7355" id="body"/>
+
+                    <!-- Head -->
+                    <circle cx="100" cy="80" r="45" fill="#8B7355" id="head"/>
+
+                    <!-- Ears -->
+                    <circle cx="70" cy="35" r="18" fill="#8B7355" id="earLeft"/>
+                    <circle cx="130" cy="35" r="18" fill="#8B7355" id="earRight"/>
+                    <circle cx="70" cy="38" r="10" fill="#D2B48C"/>
+                    <circle cx="130" cy="38" r="10" fill="#D2B48C"/>
+
+                    <!-- Face mask (characteristic raccoon markings) -->
+                    <ellipse cx="85" cy="75" rx="15" ry="20" fill="#2C2C2C" id="maskLeft"/>
+                    <ellipse cx="115" cy="75" rx="15" ry="20" fill="#2C2C2C" id="maskRight"/>
+
+                    <!-- Eyes -->
+                    <circle cx="85" cy="70" r="8" fill="white" id="eyeLeftWhite"/>
+                    <circle cx="115" cy="70" r="8" fill="white" id="eyeRightWhite"/>
+                    <circle cx="85" cy="70" r="5" fill="black" id="eyeLeftPupil"/>
+                    <circle cx="115" cy="70" r="5" fill="black" id="eyeRightPupil"/>
+
+                    <!-- Eye shine (happy expression) -->
+                    <circle cx="87" cy="68" r="2" fill="white" id="shineLeft" opacity="0.8"/>
+                    <circle cx="117" cy="68" r="2" fill="white" id="shineRight" opacity="0.8"/>
+
+                    <!-- Nose -->
+                    <ellipse cx="100" cy="85" rx="5" ry="4" fill="#2C2C2C" id="nose"/>
+
+                    <!-- Mouth -->
+                    <path d="M 100 85 Q 95 92 90 90" stroke="#2C2C2C" stroke-width="2" fill="none" stroke-linecap="round" id="mouthLeft"/>
+                    <path d="M 100 85 Q 105 92 110 90" stroke="#2C2C2C" stroke-width="2" fill="none" stroke-linecap="round" id="mouthRight"/>
+
+                    <!-- Belly -->
+                    <ellipse cx="100" cy="150" rx="30" ry="40" fill="#A0826D" id="belly"/>
+
+                    <!-- Front paws -->
+                    <ellipse cx="80" cy="190" rx="12" ry="20" fill="#8B7355" id="pawLeft"/>
+                    <ellipse cx="120" cy="190" rx="12" ry="20" fill="#8B7355" id="pawRight"/>
+                    <ellipse cx="80" cy="205" rx="10" ry="8" fill="#D2B48C" id="pawPadLeft"/>
+                    <ellipse cx="120" cy="205" rx="10" ry="8" fill="#D2B48C" id="pawPadRight"/>
+
+                    <!-- Tail -->
+                    <path d="M 55 130 Q 30 120 25 90 Q 20 60 35 50" stroke="#8B7355" stroke-width="20" fill="none" stroke-linecap="round" id="tail" transform-origin="55 130"/>
+
+                    <!-- Tail rings -->
+                    <circle cx="45" cy="125" r="8" fill="#2C2C2C" opacity="0.6"/>
+                    <circle cx="35" cy="110" r="8" fill="#2C2C2C" opacity="0.6"/>
+                    <circle cx="28" cy="90" r="8" fill="#2C2C2C" opacity="0.6"/>
+                </svg>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">Pets Given</div>
+                    <div class="stat-value" id="petCount">0</div>
+                    <div class="mood-indicator">
+                        <div class="mood-bar" id="moodBar" style="width: 50%;"></div>
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Happiness Level</div>
+                    <div class="stat-value" id="happinessLevel">😊</div>
+                    <div style="margin-top: 10px; font-size: 0.9em;">
+                        <span id="happinessText">Content</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="treats-section">
+                <div class="treats-label">Give Treats 🍖</div>
+                <div class="treats-grid">
+                    <button class="treat-btn" data-treat="🍖" aria-label="Give meat treat">🍖</button>
+                    <button class="treat-btn" data-treat="🥕" aria-label="Give carrot treat">🥕</button>
+                    <button class="treat-btn" data-treat="🍎" aria-label="Give apple treat">🍎</button>
+                    <button class="treat-btn" data-treat="🌽" aria-label="Give corn treat">🌽</button>
+                    <button class="treat-btn" data-treat="🎾" aria-label="Give ball toy">🎾</button>
+                    <button class="treat-btn" data-treat="🧸" aria-label="Give teddy toy">🧸</button>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn-primary" id="petBtn" aria-label="Pet the raccoon">Pet Raccoon 🤚</button>
+                <button class="btn-secondary" id="resetBtn" aria-label="Reset game">Reset Game</button>
+            </div>
+
+            <div id="achievementContainer"></div>
+        </div>
+    </main>
+
+    <script>
+        const raccoonArea = document.getElementById('raccoonArea');
+        const petBtn = document.getElementById('petBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const petCount = document.getElementById('petCount');
+        const happinessLevel = document.getElementById('happinessLevel');
+        const happinessText = document.getElementById('happinessText');
+        const moodBar = document.getElementById('moodBar');
+        const achievementContainer = document.getElementById('achievementContainer');
+        const treatBtns = document.querySelectorAll('.treat-btn');
+
+        let petCounter = 0;
+        let happiness = 50;
+        const maxHappiness = 100;
+        const achievements = new Set();
+
+        // Happiness decay over time
+        setInterval(() => {
+            if (happiness > 0) {
+                happiness = Math.max(0, happiness - 1);
+                updateHappiness();
+            }
+        }, 3000);
+
+        function updateHappiness() {
+            petCount.textContent = petCounter;
+            moodBar.style.width = happiness + '%';
+
+            if (happiness >= 80) {
+                happinessLevel.textContent = '😍';
+                happinessText.textContent = 'Ecstatic!';
+            } else if (happiness >= 60) {
+                happinessLevel.textContent = '😊';
+                happinessText.textContent = 'Happy';
+            } else if (happiness >= 40) {
+                happinessLevel.textContent = '😐';
+                happinessText.textContent = 'Content';
+            } else if (happiness >= 20) {
+                happinessLevel.textContent = '😕';
+                happinessText.textContent = 'Bored';
+            } else {
+                happinessLevel.textContent = '😢';
+                happinessText.textContent = 'Sad';
+            }
+        }
+
+        function petRaccoon() {
+            petCounter++;
+            happiness = Math.min(maxHappiness, happiness + 15);
+            updateHappiness();
+
+            // Animations
+            const raccoon = raccoonArea.querySelector('svg');
+            raccoon.classList.add('bounce');
+            setTimeout(() => raccoon.classList.remove('bounce'), 500);
+
+            // Tail wag
+            const tail = document.getElementById('tail');
+            tail.classList.add('tail-wag');
+            setTimeout(() => tail.classList.remove('tail-wag'), 400);
+
+            // Blink
+            const eyeLeftWhite = document.getElementById('eyeLeftWhite');
+            const eyeRightWhite = document.getElementById('eyeRightWhite');
+            eyeLeftWhite.classList.add('blink');
+            eyeRightWhite.classList.add('blink');
+            setTimeout(() => {
+                eyeLeftWhite.classList.remove('blink');
+                eyeRightWhite.classList.remove('blink');
+            }, 300);
+
+            // Floating hearts
+            createFloatingHeart();
+
+            // Random feedback messages
+            const messages = [
+                '😄 Purr!',
+                '🥰 Chirp!',
+                '😸 Squeak!',
+                '🎉 Yay!',
+                '💕 Happy!',
+                '🦝 Chitter!'
+            ];
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            showFeedback(randomMessage);
+
+            // Play sound effect (using Web Audio API)
+            playPetSound();
+
+            // Check achievements
+            checkAchievements();
+        }
+
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart-float';
+            heart.textContent = '❤️';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.top = '50%';
+            raccoonArea.appendChild(heart);
+            setTimeout(() => heart.remove(), 1000);
+        }
+
+        function showFeedback(message) {
+            const feedback = document.createElement('div');
+            feedback.className = 'feedback-message';
+            feedback.textContent = message;
+            document.body.appendChild(feedback);
+            setTimeout(() => feedback.remove(), 600);
+        }
+
+        function playPetSound() {
+            // Create a simple beep sound using Web Audio API
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = 400 + Math.random() * 200;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {
+                // Audio context not available, silently fail
+            }
+        }
+
+        function giveTreat(treatEmoji) {
+            happiness = Math.min(maxHappiness, happiness + 25);
+            petCounter += 2;
+            updateHappiness();
+
+            // Bounce animation
+            const raccoon = raccoonArea.querySelector('svg');
+            raccoon.classList.add('bounce');
+            setTimeout(() => raccoon.classList.remove('bounce'), 500);
+
+            // Show treat feedback
+            showFeedback(`Yum! ${treatEmoji}`);
+
+            // Multiple hearts
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => createFloatingHeart(), i * 100);
+            }
+
+            playPetSound();
+            checkAchievements();
+        }
+
+        function checkAchievements() {
+            if (petCounter === 5 && !achievements.has('first5')) {
+                achievements.add('first5');
+                showAchievement('🎉 First 5 Pets!');
+            }
+            if (petCounter === 10 && !achievements.has('first10')) {
+                achievements.add('first10');
+                showAchievement('⭐ Pet Master!');
+            }
+            if (petCounter === 25 && !achievements.has('first25')) {
+                achievements.add('first25');
+                showAchievement('🏆 Raccoon Whisperer!');
+            }
+            if (happiness === maxHappiness && !achievements.has('maxHappy')) {
+                achievements.add('maxHappy');
+                showAchievement('💖 Maximum Happiness!');
+            }
+        }
+
+        function showAchievement(text) {
+            const achievement = document.createElement('div');
+            achievement.className = 'achievement';
+            achievement.textContent = text;
+            achievementContainer.appendChild(achievement);
+            setTimeout(() => achievement.remove(), 3000);
+        }
+
+        function resetGame() {
+            petCounter = 0;
+            happiness = 50;
+            achievements.clear();
+            achievementContainer.innerHTML = '';
+            updateHappiness();
+            showFeedback('Game Reset! 🔄');
+        }
+
+        // Event listeners
+        petBtn.addEventListener('click', petRaccoon);
+        raccoonArea.addEventListener('click', petRaccoon);
+        raccoonArea.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                petRaccoon();
+            }
+        });
+
+        resetBtn.addEventListener('click', resetGame);
+
+        treatBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const treat = btn.dataset.treat;
+                giveTreat(treat);
+            });
+        });
+
+        // Initialize
+        updateHappiness();
+    </script>
+</body>
+</html>
