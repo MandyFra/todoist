@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pac-Man Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #fff;
+        }
+
+        .game-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffeb3b, #ff9800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            color: #ffeb3b;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 0.8em;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        canvas {
+            display: block;
+            background: #000;
+            border: 3px solid #ffeb3b;
+            border-radius: 10px;
+            margin: 0 auto 20px;
+            box-shadow: 0 0 20px rgba(255, 235, 59, 0.3);
+        }
+
+        .game-controls {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .controls-title {
+            color: #ffeb3b;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-start {
+            background: linear-gradient(45deg, #ffeb3b, #ff9800);
+            color: #000;
+        }
+
+        .btn-start:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 235, 59, 0.4);
+        }
+
+        .btn-start:active {
+            transform: scale(0.98);
+        }
+
+        .btn-reset {
+            background: #ff6b6b;
+            color: #fff;
+        }
+
+        .btn-reset:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-reset:active {
+            transform: scale(0.98);
+        }
+
+        .game-status {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 30px;
+        }
+
+        .status-playing {
+            color: #4caf50;
+        }
+
+        .status-gameover {
+            color: #ff6b6b;
+            animation: pulse 0.5s infinite;
+        }
+
+        .status-won {
+            color: #ffeb3b;
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .instructions {
+            background: rgba(255, 235, 59, 0.1);
+            border-left: 3px solid #ffeb3b;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            color: #ddd;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .instructions h3 {
+            color: #ffeb3b;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+            }
+
+            .game-header h1 {
+                font-size: 2em;
+            }
+
+            .game-info {
+                font-size: 0.9em;
+            }
+
+            button {
+                padding: 10px 16px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1>🎮 PAC-MAN</h1>
+        </div>
+
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-label">SCORE</div>
+                <div class="info-value" id="score">0</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">LEVEL</div>
+                <div class="info-value" id="level">1</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">LIVES</div>
+                <div class="info-value" id="lives">3</div>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas" width="560" height="560"></canvas>
+
+        <div class="game-controls">
+            <div class="controls-title">CONTROLS</div>
+            <div>Use Arrow Keys to move Pac-Man</div>
+            <div>Eat all pellets to complete the level</div>
+            <div>Avoid the ghosts!</div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-start" id="startBtn">Start Game</button>
+            <button class="btn-reset" id="resetBtn">Reset</button>
+        </div>
+
+        <div class="game-status" id="gameStatus"></div>
+
+        <div class="instructions">
+            <h3>How to Play</h3>
+            <ul>
+                <li>Navigate Pac-Man using arrow keys</li>
+                <li>Collect all yellow pellets to advance to the next level</li>
+                <li>Avoid the four colorful ghosts</li>
+                <li>You have 3 lives - lose them all and it's game over</li>
+                <li>Complete 3 levels to win!</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Game constants
+        const TILE_SIZE = 20;
+        const COLS = canvas.width / TILE_SIZE;
+        const ROWS = canvas.height / TILE_SIZE;
+        const PELLET_SIZE = 2;
+        const POWER_PELLET_SIZE = 5;
+
+        // Game states
+        const GAME_STATE = {
+            IDLE: 'idle',
+            PLAYING: 'playing',
+            GAME_OVER: 'gameover',
+            WON: 'won'
+        };
+
+        // Game variables
+        let gameState = GAME_STATE.IDLE;
+        let score = 0;
+        let level = 1;
+        let lives = 3;
+        let pelletsRemaining = 0;
+        let gameBoard = [];
+        let pacman = {};
+        let ghosts = [];
+        let gameSpeed = 100;
+
+        // Tile types
+        const TILE = {
+            EMPTY: 0,
+            WALL: 1,
+            PELLET: 2,
+            POWER_PELLET: 3
+        };
+
+        // Initialize game
+        function init() {
+            gameState = GAME_STATE.IDLE;
+            score = 0;
+            level = 1;
+            lives = 3;
+            createLevel();
+            updateUI();
+        }
+
+        // Create game level
+        function createLevel() {
+            gameBoard = [];
+            for (let y = 0; y < ROWS; y++) {
+                gameBoard[y] = [];
+                for (let x = 0; x < COLS; x++) {
+                    gameBoard[y][x] = TILE.EMPTY;
+                }
+            }
+
+            // Create walls (maze)
+            createMaze();
+
+            // Place pellets
+            pelletsRemaining = 0;
+            for (let y = 1; y < ROWS - 1; y++) {
+                for (let x = 1; x < COLS - 1; x++) {
+                    if (gameBoard[y][x] !== TILE.WALL) {
+                        gameBoard[y][x] = TILE.PELLET;
+                        pelletsRemaining++;
+                    }
+                }
+            }
+
+            // Initialize Pac-Man
+            pacman = {
+                x: 1,
+                y: 1,
+                direction: 'right',
+                nextDirection: 'right',
+                speed: 2
+            };
+
+            // Initialize ghosts
+            ghosts = [
+                { x: Math.floor(COLS / 2), y: Math.floor(ROWS / 2), color: '#ff0000', speed: 1.5 },
+                { x: Math.floor(COLS / 2) - 2, y: Math.floor(ROWS / 2), color: '#ffb8ff', speed: 1.5 },
+                { x: Math.floor(COLS / 2) + 2, y: Math.floor(ROWS / 2), color: '#00ffff', speed: 1.5 },
+                { x: Math.floor(COLS / 2), y: Math.floor(ROWS / 2) - 2, color: '#ffb847', speed: 1.5 }
+            ];
+
+            // Increase difficulty with level
+            gameSpeed = Math.max(50, 100 - level * 10);
+            ghosts.forEach(ghost => {
+                ghost.speed = 1.5 + level * 0.3;
+            });
+        }
+
+        // Create maze pattern
+        function createMaze() {
+            // Border walls
+            for (let x = 0; x < COLS; x++) {
+                gameBoard[0][x] = TILE.WALL;
+                gameBoard[ROWS - 1][x] = TILE.WALL;
+            }
+            for (let y = 0; y < ROWS; y++) {
+                gameBoard[y][0] = TILE.WALL;
+                gameBoard[y][COLS - 1] = TILE.WALL;
+            }
+
+            // Internal walls
+            for (let y = 3; y < ROWS - 3; y += 4) {
+                for (let x = 3; x < COLS - 3; x += 5) {
+                    gameBoard[y][x] = TILE.WALL;
+                    gameBoard[y][x + 1] = TILE.WALL;
+                    gameBoard[y + 1][x] = TILE.WALL;
+                }
+            }
+
+            // Additional maze elements
+            for (let y = 5; y < ROWS - 5; y += 6) {
+                for (let x = 5; x < COLS - 5; x += 8) {
+                    gameBoard[y][x] = TILE.WALL;
+                    gameBoard[y][x + 1] = TILE.WALL;
+                    gameBoard[y + 1][x] = TILE.WALL;
+                    gameBoard[y + 1][x + 1] = TILE.WALL;
+                }
+            }
+        }
+
+        // Update Pac-Man position
+        function updatePacman() {
+            let newX = pacman.x;
+            let newY = pacman.y;
+
+            // Try to move in next direction
+            const nextDir = pacman.nextDirection;
+            const nextX = pacman.x + (nextDir === 'right' ? 1 : nextDir === 'left' ? -1 : 0);
+            const nextY = pacman.y + (nextDir === 'down' ? 1 : nextDir === 'up' ? -1 : 0);
+
+            if (isWalkable(nextX, nextY)) {
+                pacman.direction = nextDir;
+                newX = nextX;
+                newY = nextY;
+            } else {
+                // Try to continue in current direction
+                const currX = pacman.x + (pacman.direction === 'right' ? 1 : pacman.direction === 'left' ? -1 : 0);
+                const currY = pacman.y + (pacman.direction === 'down' ? 1 : pacman.direction === 'up' ? -1 : 0);
+                if (isWalkable(currX, currY)) {
+                    newX = currX;
+                    newY = currY;
+                }
+            }
+
+            pacman.x = newX;
+            pacman.y = newY;
+
+            // Eat pellets
+            if (gameBoard[pacman.y][pacman.x] === TILE.PELLET) {
+                score += 10;
+                gameBoard[pacman.y][pacman.x] = TILE.EMPTY;
+                pelletsRemaining--;
+            }
+
+            // Check win condition
+            if (pelletsRemaining === 0) {
+                levelUp();
+            }
+        }
+
+        // Update ghost positions
+        function updateGhosts() {
+            ghosts.forEach(ghost => {
+                // Simple AI: move towards Pac-Man with some randomness
+                const dx = pacman.x - ghost.x;
+                const dy = pacman.y - ghost.y;
+
+                let moveX = 0;
+                let moveY = 0;
+
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    moveX = dx > 0 ? 1 : -1;
+                } else {
+                    moveY = dy > 0 ? 1 : -1;
+                }
+
+                // Add some randomness
+                if (Math.random() < 0.1) {
+                    const directions = [
+                        { x: 1, y: 0 },
+                        { x: -1, y: 0 },
+                        { x: 0, y: 1 },
+                        { x: 0, y: -1 }
+                    ];
+                    const randomDir = directions[Math.floor(Math.random() * directions.length)];
+                    moveX = randomDir.x;
+                    moveY = randomDir.y;
+                }
+
+                const newX = ghost.x + moveX;
+                const newY = ghost.y + moveY;
+
+                if (isWalkable(newX, newY)) {
+                    ghost.x = newX;
+                    ghost.y = newY;
+                }
+            });
+        }
+
+        // Check if a tile is walkable
+        function isWalkable(x, y) {
+            if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return false;
+            return gameBoard[y][x] !== TILE.WALL;
+        }
+
+        // Check collision with ghosts
+        function checkCollisions() {
+            for (let ghost of ghosts) {
+                if (pacman.x === ghost.x && pacman.y === ghost.y) {
+                    lives--;
+                    if (lives <= 0) {
+                        gameState = GAME_STATE.GAME_OVER;
+                    } else {
+                        // Reset Pac-Man position
+                        pacman.x = 1;
+                        pacman.y = 1;
+                    }
+                    return;
+                }
+            }
+        }
+
+        // Level up
+        function levelUp() {
+            level++;
+            if (level > 3) {
+                gameState = GAME_STATE.WON;
+            } else {
+                createLevel();
+            }
+        }
+
+        // Draw game
+        function draw() {
+            // Clear canvas
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw walls
+            ctx.fillStyle = '#0066ff';
+            for (let y = 0; y < ROWS; y++) {
+                for (let x = 0; x < COLS; x++) {
+                    if (gameBoard[y][x] === TILE.WALL) {
+                        ctx.fillRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+                    }
+                }
+            }
+
+            // Draw pellets
+            ctx.fillStyle = '#ffeb3b';
+            for (let y = 0; y < ROWS; y++) {
+                for (let x = 0; x < COLS; x++) {
+                    if (gameBoard[y][x] === TILE.PELLET) {
+                        ctx.beginPath();
+                        ctx.arc(
+                            x * TILE_SIZE + TILE_SIZE / 2,
+                            y * TILE_SIZE + TILE_SIZE / 2,
+                            PELLET_SIZE,
+                            0,
+                            Math.PI * 2
+                        );
+                        ctx.fill();
+                    }
+                }
+            }
+
+            // Draw Pac-Man
+            drawPacman();
+
+            // Draw ghosts
+            ghosts.forEach(ghost => drawGhost(ghost));
+        }
+
+        // Draw Pac-Man
+        function drawPacman() {
+            const x = pacman.x * TILE_SIZE + TILE_SIZE / 2;
+            const y = pacman.y * TILE_SIZE + TILE_SIZE / 2;
+            const radius = TILE_SIZE / 2 - 2;
+
+            ctx.fillStyle = '#ffeb3b';
+            ctx.beginPath();
+
+            // Mouth angle based on direction
+            let mouthAngle = 0.3;
+            let startAngle = 0;
+
+            switch (pacman.direction) {
+                case 'right':
+                    startAngle = -mouthAngle;
+                    break;
+                case 'left':
+                    startAngle = Math.PI + mouthAngle;
+                    break;
+                case 'up':
+                    startAngle = Math.PI / 2 + mouthAngle;
+                    break;
+                case 'down':
+                    startAngle = -Math.PI / 2 + mouthAngle;
+                    break;
+            }
+
+            ctx.arc(x, y, radius, startAngle, startAngle + Math.PI * 2 - mouthAngle * 2);
+            ctx.lineTo(x, y);
+            ctx.fill();
+
+            // Eye
+            ctx.fillStyle = '#000';
+            const eyeX = x + Math.cos(startAngle + Math.PI) * (radius / 2);
+            const eyeY = y + Math.sin(startAngle + Math.PI) * (radius / 2);
+            ctx.beginPath();
+            ctx.arc(eyeX, eyeY, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Draw ghost
+        function drawGhost(ghost) {
+            const x = ghost.x * TILE_SIZE;
+            const y = ghost.y * TILE_SIZE;
+            const size = TILE_SIZE;
+
+            ctx.fillStyle = ghost.color;
+
+            // Ghost body
+            ctx.beginPath();
+            ctx.arc(x + size / 2, y + size / 3, size / 2 - 1, Math.PI, 0);
+            ctx.lineTo(x + size - 1, y + size - 1);
+            ctx.lineTo(x + 1, y + size - 1);
+            ctx.closePath();
+            ctx.fill();
+
+            // Ghost eyes
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(x + size / 3, y + size / 3, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + 2 * size / 3, y + size / 3, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ghost pupils
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(x + size / 3, y + size / 3, 1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + 2 * size / 3, y + size / 3, 1, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Update UI
+        function updateUI() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('level').textContent = level;
+            document.getElementById('lives').textContent = lives;
+
+            const statusEl = document.getElementById('gameStatus');
+            if (gameState === GAME_STATE.PLAYING) {
+                statusEl.textContent = '▶ PLAYING';
+                statusEl.className = 'game-status status-playing';
+            } else if (gameState === GAME_STATE.GAME_OVER) {
+                statusEl.textContent = '✕ GAME OVER';
+                statusEl.className = 'game-status status-gameover';
+            } else if (gameState === GAME_STATE.WON) {
+                statusEl.textContent = '★ YOU WIN! ★';
+                statusEl.className = 'game-status status-won';
+            } else {
+                statusEl.textContent = '';
+                statusEl.className = 'game-status';
+            }
+        }
+
+        // Game loop
+        let lastUpdateTime = 0;
+        function gameLoop(currentTime) {
+            if (currentTime - lastUpdateTime > gameSpeed) {
+                if (gameState === GAME_STATE.PLAYING) {
+                    updatePacman();
+                    updateGhosts();
+                    checkCollisions();
+                    updateUI();
+                }
+                lastUpdateTime = currentTime;
+            }
+
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (gameState !== GAME_STATE.PLAYING) return;
+
+            switch (e.key) {
+                case 'ArrowUp':
+                    pacman.nextDirection = 'up';
+                    e.preventDefault();
+                    break;
+                case 'ArrowDown':
+                    pacman.nextDirection = 'down';
+                    e.preventDefault();
+                    break;
+                case 'ArrowLeft':
+                    pacman.nextDirection = 'left';
+                    e.preventDefault();
+                    break;
+                case 'ArrowRight':
+                    pacman.nextDirection = 'right';
+                    e.preventDefault();
+                    break;
+            }
+        });
+
+        // Button controls
+        document.getElementById('startBtn').addEventListener('click', () => {
+            if (gameState === GAME_STATE.IDLE) {
+                gameState = GAME_STATE.PLAYING;
+                updateUI();
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            init();
+        });
+
+        // Initialize and start game loop
+        init();
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>
