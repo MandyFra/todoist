@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Tracker - CSV Export</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --purple-primary: #7c3aed;
+        --purple-dark: #6d28d9;
+        --purple-light: #a78bfa;
+        --purple-lighter: #ede9fe;
+        --purple-lightest: #f5f3ff;
+        --white: #ffffff;
+        --gray-light: #f3f4f6;
+        --gray-medium: #d1d5db;
+        --gray-dark: #374151;
+        --gray-darker: #1f2937;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
+          'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans',
+          'Helvetica Neue', sans-serif;
+        background: linear-gradient(135deg, var(--purple-lightest) 0%, var(--white) 100%);
+        color: var(--gray-darker);
+        min-height: 100vh;
+      }
+
+      .csv-tracker {
+        min-height: 100vh;
+        padding: 2rem;
+      }
+
+      .csv-tracker__header {
+        text-align: center;
+        margin-bottom: 3rem;
+        animation: slideDown 0.6s ease-out;
+      }
+
+      .csv-tracker__title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--purple-primary), var(--purple-dark));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+      }
+
+      .csv-tracker__subtitle {
+        font-size: 1.1rem;
+        color: var(--gray-dark);
+        font-weight: 500;
+      }
+
+      .csv-tracker__input-section {
+        background: var(--white);
+        border-radius: 1rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(124, 58, 237, 0.1);
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+      }
+
+      .csv-tracker__input-section:hover {
+        border-color: var(--purple-light);
+        box-shadow: 0 8px 12px rgba(124, 58, 237, 0.15);
+      }
+
+      .csv-tracker__input-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr 150px 150px auto;
+        gap: 1rem;
+        align-items: flex-end;
+      }
+
+      @media (max-width: 1200px) {
+        .csv-tracker__input-group {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .csv-tracker__input-group {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .csv-tracker__input,
+      .csv-tracker__select {
+        padding: 0.75rem 1rem;
+        border: 2px solid var(--gray-medium);
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background: var(--white);
+      }
+
+      .csv-tracker__input:focus,
+      .csv-tracker__select:focus {
+        outline: none;
+        border-color: var(--purple-primary);
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+      }
+
+      .csv-tracker__input::placeholder {
+        color: var(--gray-medium);
+      }
+
+      .csv-tracker__select {
+        cursor: pointer;
+        color: var(--gray-darker);
+      }
+
+      .csv-tracker__select:hover {
+        border-color: var(--purple-light);
+      }
+
+      .csv-tracker__btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        white-space: nowrap;
+      }
+
+      .csv-tracker__btn--add {
+        background: linear-gradient(135deg, var(--purple-primary), var(--purple-dark));
+        color: var(--white);
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+      }
+
+      .csv-tracker__btn--add:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(124, 58, 237, 0.4);
+      }
+
+      .csv-tracker__btn--add:active {
+        transform: translateY(0);
+      }
+
+      .csv-tracker__btn--export {
+        background: linear-gradient(135deg, var(--purple-primary), var(--purple-dark));
+        color: var(--white);
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        padding: 0.875rem 2rem;
+        font-size: 1.05rem;
+      }
+
+      .csv-tracker__btn--export:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(124, 58, 237, 0.4);
+      }
+
+      .csv-tracker__btn--export:active {
+        transform: translateY(0);
+      }
+
+      .csv-tracker__content {
+        background: var(--white);
+        border-radius: 1rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(124, 58, 237, 0.1);
+        min-height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .csv-tracker__empty {
+        text-align: center;
+        color: var(--gray-medium);
+        font-size: 1.1rem;
+        padding: 2rem;
+      }
+
+      .csv-tracker__table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 0.5rem;
+      }
+
+      .csv-tracker__table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+      }
+
+      .csv-tracker__table thead {
+        background: linear-gradient(135deg, var(--purple-primary), var(--purple-dark));
+        color: var(--white);
+        font-weight: 600;
+      }
+
+      .csv-tracker__table th {
+        padding: 1rem;
+        text-align: left;
+        border: none;
+      }
+
+      .csv-tracker__table tbody tr {
+        border-bottom: 1px solid var(--gray-light);
+        transition: all 0.2s ease;
+      }
+
+      .csv-tracker__table tbody tr:hover {
+        background-color: var(--purple-lightest);
+      }
+
+      .csv-tracker__table tbody tr:last-child {
+        border-bottom: none;
+      }
+
+      .csv-tracker__table td {
+        padding: 1rem;
+        vertical-align: middle;
+      }
+
+      .csv-tracker__cell-title {
+        font-weight: 600;
+        color: var(--purple-primary);
+      }
+
+      .csv-tracker__priority {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 0.35rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .csv-tracker__priority--low {
+        background-color: rgba(16, 185, 129, 0.15);
+        color: var(--success);
+      }
+
+      .csv-tracker__priority--medium {
+        background-color: rgba(245, 158, 11, 0.15);
+        color: var(--warning);
+      }
+
+      .csv-tracker__priority--high {
+        background-color: rgba(239, 68, 68, 0.15);
+        color: var(--danger);
+      }
+
+      .csv-tracker__status {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 0.35rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: capitalize;
+      }
+
+      .csv-tracker__status--to-do {
+        background-color: rgba(55, 65, 81, 0.15);
+        color: var(--gray-dark);
+      }
+
+      .csv-tracker__status--in-progress {
+        background-color: rgba(124, 58, 237, 0.15);
+        color: var(--purple-primary);
+      }
+
+      .csv-tracker__status--done {
+        background-color: rgba(16, 185, 129, 0.15);
+        color: var(--success);
+      }
+
+      .csv-tracker__actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
+      }
+
+      .csv-tracker__action-btn {
+        padding: 0.5rem;
+        border: none;
+        border-radius: 0.35rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        background: transparent;
+        font-weight: 600;
+      }
+
+      .csv-tracker__action-btn--edit {
+        color: var(--purple-primary);
+      }
+
+      .csv-tracker__action-btn--edit:hover {
+        background-color: rgba(124, 58, 237, 0.1);
+        transform: scale(1.1);
+      }
+
+      .csv-tracker__action-btn--delete {
+        color: var(--danger);
+      }
+
+      .csv-tracker__action-btn--delete:hover {
+        background-color: rgba(239, 68, 68, 0.1);
+        transform: scale(1.1);
+      }
+
+      .csv-tracker__action-btn--save {
+        background-color: rgba(16, 185, 129, 0.2);
+        color: var(--success);
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+      }
+
+      .csv-tracker__action-btn--save:hover {
+        background-color: rgba(16, 185, 129, 0.3);
+      }
+
+      .csv-tracker__action-btn--cancel {
+        background-color: rgba(239, 68, 68, 0.2);
+        color: var(--danger);
+      }
+
+      .csv-tracker__action-btn--cancel:hover {
+        background-color: rgba(239, 68, 68, 0.3);
+      }
+
+      .csv-tracker__edit-input,
+      .csv-tracker__edit-select {
+        width: 100%;
+        padding: 0.5rem;
+        border: 2px solid var(--purple-light);
+        border-radius: 0.35rem;
+        font-size: 0.95rem;
+        font-family: inherit;
+        background: var(--purple-lightest);
+      }
+
+      .csv-tracker__edit-input:focus,
+      .csv-tracker__edit-select:focus {
+        outline: none;
+        border-color: var(--purple-primary);
+        box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.1);
+      }
+
+      .csv-tracker__footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--white);
+        border-radius: 1rem;
+        padding: 1.5rem 2rem;
+        box-shadow: 0 4px 6px rgba(124, 58, 237, 0.1);
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      @media (max-width: 768px) {
+        .csv-tracker__footer {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
+
+      .csv-tracker__stats {
+        display: flex;
+        gap: 2rem;
+        align-items: center;
+      }
+
+      @media (max-width: 768px) {
+        .csv-tracker__stats {
+          gap: 1rem;
+          justify-content: space-around;
+        }
+      }
+
+      .csv-tracker__stat {
+        font-size: 1rem;
+        color: var(--gray-dark);
+      }
+
+      .csv-tracker__stat strong {
+        color: var(--purple-primary);
+        font-weight: 700;
+        margin-left: 0.5rem;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .icon {
+        width: 1.2em;
+        height: 1.2em;
+        display: inline-block;
+        vertical-align: -0.25em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="csv-tracker">
+      <div class="csv-tracker__header">
+        <h1 class="csv-tracker__title">Task Tracker</h1>
+        <p class="csv-tracker__subtitle">
+          Build, manage, and export your tasks with ease
+        </p>
+      </div>
+
+      <div class="csv-tracker__input-section">
+        <div class="csv-tracker__input-group">
+          <input
+            type="text"
+            class="csv-tracker__input"
+            id="taskTitle"
+            placeholder="Task title..."
+          />
+          <input
+            type="text"
+            class="csv-tracker__input"
+            id="taskDescription"
+            placeholder="Description (optional)..."
+          />
+          <select class="csv-tracker__select" id="taskPriority">
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+          </select>
+          <select class="csv-tracker__select" id="taskStatus">
+            <option selected>To Do</option>
+            <option>In Progress</option>
+            <option>Done</option>
+          </select>
+          <button class="csv-tracker__btn csv-tracker__btn--add" id="addBtn">
+            <span>➕</span> Add Task
+          </button>
+        </div>
+      </div>
+
+      <div class="csv-tracker__content" id="content">
+        <div class="csv-tracker__empty">
+          <p>No tasks yet. Add one to get started!</p>
+        </div>
+      </div>
+
+      <div class="csv-tracker__footer">
+        <div class="csv-tracker__stats">
+          <span class="csv-tracker__stat">
+            Total Tasks: <strong id="totalTasks">0</strong>
+          </span>
+          <span class="csv-tracker__stat">
+            Completed: <strong id="completedTasks">0</strong>
+          </span>
+        </div>
+        <button class="csv-tracker__btn csv-tracker__btn--export" id="exportBtn">
+          <span>⬇️</span> Export to CSV
+        </button>
+      </div>
+    </div>
+
+    <script>
+      let tasks = [];
+
+      const taskTitleInput = document.getElementById('taskTitle');
+      const taskDescriptionInput = document.getElementById('taskDescription');
+      const taskPrioritySelect = document.getElementById('taskPriority');
+      const taskStatusSelect = document.getElementById('taskStatus');
+      const addBtn = document.getElementById('addBtn');
+      const exportBtn = document.getElementById('exportBtn');
+      const contentDiv = document.getElementById('content');
+      const totalTasksSpan = document.getElementById('totalTasks');
+      const completedTasksSpan = document.getElementById('completedTasks');
+
+      function addTask() {
+        if (taskTitleInput.value.trim()) {
+          const newTask = {
+            id: Date.now(),
+            title: taskTitleInput.value,
+            description: taskDescriptionInput.value,
+            priority: taskPrioritySelect.value,
+            status: taskStatusSelect.value,
+            createdDate: new Date().toLocaleDateString(),
+          };
+          tasks.push(newTask);
+          taskTitleInput.value = '';
+          taskDescriptionInput.value = '';
+          taskPrioritySelect.value = 'Medium';
+          taskStatusSelect.value = 'To Do';
+          renderTasks();
+          updateStats();
+        }
+      }
+
+      function deleteTask(id) {
+        tasks = tasks.filter((task) => task.id !== id);
+        renderTasks();
+        updateStats();
+      }
+
+      function startEdit(id) {
+        const task = tasks.find((t) => t.id === id);
+        if (!task) return;
+
+        const row = document.querySelector(`[data-task-id="${id}"]`);
+        const cells = row.querySelectorAll('td');
+
+        cells[0].innerHTML = `<input type="text" class="csv-tracker__edit-input" value="${task.title}" data-field="title" />`;
+        cells[1].innerHTML = `<input type="text" class="csv-tracker__edit-input" value="${task.description}" data-field="description" />`;
+        cells[2].innerHTML = `<select class="csv-tracker__edit-select" data-field="priority"><option>Low</option><option ${task.priority === 'Medium' ? 'selected' : ''}>Medium</option><option ${task.priority === 'High' ? 'selected' : ''}>High</option></select>`;
+        cells[3].innerHTML = `<select class="csv-tracker__edit-select" data-field="status"><option ${task.status === 'To Do' ? 'selected' : ''}>To Do</option><option ${task.status === 'In Progress' ? 'selected' : ''}>In Progress</option><option ${task.status === 'Done' ? 'selected' : ''}>Done</option></select>`;
+        cells[4].innerHTML = task.createdDate;
+        cells[5].innerHTML = `
+          <div class="csv-tracker__actions">
+            <button class="csv-tracker__action-btn csv-tracker__action-btn--save" onclick="saveEdit(${id})">Save</button>
+            <button class="csv-tracker__action-btn csv-tracker__action-btn--cancel" onclick="cancelEdit(${id})">✕</button>
+          </div>
+        `;
+      }
+
+      function saveEdit(id) {
+        const task = tasks.find((t) => t.id === id);
+        const row = document.querySelector(`[data-task-id="${id}"]`);
+        const inputs = row.querySelectorAll('[data-field]');
+
+        inputs.forEach((input) => {
+          task[input.dataset.field] = input.value;
+        });
+
+        renderTasks();
+        updateStats();
+      }
+
+      function cancelEdit(id) {
+        renderTasks();
+      }
+
+      function renderTasks() {
+        if (tasks.length === 0) {
+          contentDiv.innerHTML = `
+            <div class="csv-tracker__empty">
+              <p>No tasks yet. Add one to get started!</p>
+            </div>
+          `;
+          return;
+        }
+
+        let html = `
+          <div class="csv-tracker__table-wrapper">
+            <table class="csv-tracker__table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Description</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+        `;
+
+        tasks.forEach((task) => {
+          const priorityClass = `csv-tracker__priority--${task.priority.toLowerCase()}`;
+          const statusClass = `csv-tracker__status--${task.status.toLowerCase().replace(' ', '-')}`;
+
+          html += `
+            <tr class="csv-tracker__row" data-task-id="${task.id}">
+              <td class="csv-tracker__cell-title">${task.title}</td>
+              <td>${task.description}</td>
+              <td><span class="csv-tracker__priority ${priorityClass}">${task.priority}</span></td>
+              <td><span class="csv-tracker__status ${statusClass}">${task.status}</span></td>
+              <td>${task.createdDate}</td>
+              <td>
+                <div class="csv-tracker__actions">
+                  <button class="csv-tracker__action-btn csv-tracker__action-btn--edit" onclick="startEdit(${task.id})" title="Edit">✏️</button>
+                  <button class="csv-tracker__action-btn csv-tracker__action-btn--delete" onclick="deleteTask(${task.id})" title="Delete">🗑️</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        });
+
+        html += `
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        contentDiv.innerHTML = html;
+      }
+
+      function updateStats() {
+        totalTasksSpan.textContent = tasks.length;
+        completedTasksSpan.textContent = tasks.filter(
+          (t) => t.status === 'Done'
+        ).length;
+      }
+
+      function exportToCSV() {
+        if (tasks.length === 0) {
+          alert('No tasks to export!');
+          return;
+        }
+
+        const headers = ['Title', 'Description', 'Priority', 'Status', 'Created Date'];
+        const csvContent = [
+          headers.join(','),
+          ...tasks.map((task) =>
+            [
+              `"${task.title.replace(/"/g, '""')}"`,
+              `"${task.description.replace(/"/g, '""')}"`,
+              task.priority,
+              task.status,
+              task.createdDate,
+            ].join(',')
+          ),
+        ].join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute(
+          'download',
+          `tasks-${new Date().toISOString().split('T')[0]}.csv`
+        );
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      addBtn.addEventListener('click', addTask);
+      taskTitleInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addTask();
+      });
+      exportBtn.addEventListener('click', exportToCSV);
+    </script>
+  </body>
+</html>
