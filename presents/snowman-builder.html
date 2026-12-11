@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snowman Builder - Interactive Winter Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a1f3d 0%, #1a3a52 50%, #0a1f3d 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Snowflake animation */
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -10vh;
+            color: #ffffff;
+            font-size: 1.5em;
+            opacity: 0.8;
+            pointer-events: none;
+            animation: snowfall linear infinite;
+            z-index: 1;
+        }
+
+        .snowflake:nth-child(1) { left: 10%; animation-duration: 10s; animation-delay: 0s; }
+        .snowflake:nth-child(2) { left: 20%; animation-duration: 12s; animation-delay: 2s; }
+        .snowflake:nth-child(3) { left: 30%; animation-duration: 14s; animation-delay: 4s; }
+        .snowflake:nth-child(4) { left: 40%; animation-duration: 11s; animation-delay: 1s; }
+        .snowflake:nth-child(5) { left: 50%; animation-duration: 13s; animation-delay: 3s; }
+        .snowflake:nth-child(6) { left: 60%; animation-duration: 15s; animation-delay: 5s; }
+        .snowflake:nth-child(7) { left: 70%; animation-duration: 12s; animation-delay: 2.5s; }
+        .snowflake:nth-child(8) { left: 80%; animation-duration: 14s; animation-delay: 4.5s; }
+        .snowflake:nth-child(9) { left: 90%; animation-duration: 11s; animation-delay: 1.5s; }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            text-align: center;
+            color: #0a1f3d;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #4a7ba7;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .game-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        /* Snowman Canvas */
+        .snowman-canvas {
+            background: linear-gradient(180deg, #e8f4f8 0%, #d0e8f2 100%);
+            border: 3px solid #4a7ba7;
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 500px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .snowman-container {
+            position: relative;
+            width: 200px;
+            height: 350px;
+            margin: 0 auto;
+        }
+
+        .snowball {
+            position: absolute;
+            background: radial-gradient(circle at 30% 30%, #ffffff, #e8f4f8);
+            border: 2px solid #d0e8f2;
+            border-radius: 50%;
+            cursor: grab;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1), inset -2px -2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .snowball:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15), inset -2px -2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .snowball:active {
+            cursor: grabbing;
+        }
+
+        .snowball.bottom {
+            width: 150px;
+            height: 150px;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .snowball.middle {
+            width: 110px;
+            height: 110px;
+            bottom: 140px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .snowball.top {
+            width: 70px;
+            height: 70px;
+            bottom: 240px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .decoration {
+            position: absolute;
+            font-size: 2em;
+            cursor: grab;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        .decoration:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.2));
+        }
+
+        .decoration:active {
+            cursor: grabbing;
+        }
+
+        .decoration.dragging {
+            opacity: 0.7;
+            z-index: 1000;
+        }
+
+        /* Decoration Palette */
+        .decoration-palette {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .palette-section {
+            background: #f5f5f5;
+            border: 2px solid #d0e8f2;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .palette-title {
+            font-weight: bold;
+            color: #0a1f3d;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .decoration-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+            gap: 10px;
+        }
+
+        .decoration-item {
+            background: white;
+            border: 2px solid #4a7ba7;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            font-size: 1.8em;
+            cursor: grab;
+            transition: all 0.2s ease;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 60px;
+            position: relative;
+        }
+
+        .decoration-item:hover {
+            background: #e8f4f8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .decoration-item:focus-visible {
+            outline: 3px solid #0a1f3d;
+            outline-offset: 2px;
+        }
+
+        .decoration-item:active {
+            cursor: grabbing;
+        }
+
+        .decoration-label {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65em;
+            color: #4a7ba7;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-add-snowball {
+            background: linear-gradient(135deg, #4a7ba7 0%, #2d5a7b 100%);
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-add-snowball:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-add-snowball:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-add-snowball:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #d9534f 0%, #ac2925 100%);
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-reset:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset:focus-visible,
+        .btn-add-snowball:focus-visible {
+            outline: 3px solid #0a1f3d;
+            outline-offset: 2px;
+        }
+
+        .status-message {
+            text-align: center;
+            color: #4a7ba7;
+            font-size: 0.9em;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .game-wrapper {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .snowman-canvas {
+                min-height: 400px;
+                padding: 20px;
+            }
+
+            .snowman-container {
+                width: 160px;
+                height: 280px;
+            }
+
+            .snowball.bottom {
+                width: 120px;
+                height: 120px;
+            }
+
+            .snowball.middle {
+                width: 90px;
+                height: 90px;
+                bottom: 110px;
+            }
+
+            .snowball.top {
+                width: 55px;
+                height: 55px;
+                bottom: 195px;
+            }
+
+            .decoration-items {
+                grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
+            }
+
+            .decoration-item {
+                font-size: 1.5em;
+                min-height: 50px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            button {
+                min-width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+                border-radius: 15px;
+            }
+
+            h1 {
+                font-size: 1.3em;
+                margin-bottom: 5px;
+            }
+
+            .subtitle {
+                font-size: 0.85em;
+                margin-bottom: 20px;
+            }
+
+            .snowman-canvas {
+                min-height: 350px;
+                padding: 15px;
+                border-radius: 10px;
+            }
+
+            .snowman-container {
+                width: 140px;
+                height: 240px;
+            }
+
+            .snowball.bottom {
+                width: 100px;
+                height: 100px;
+            }
+
+            .snowball.middle {
+                width: 75px;
+                height: 75px;
+                bottom: 90px;
+            }
+
+            .snowball.top {
+                width: 50px;
+                height: 50px;
+                bottom: 165px;
+            }
+
+            .decoration {
+                font-size: 1.5em;
+            }
+
+            .palette-section {
+                padding: 12px;
+            }
+
+            .palette-title {
+                font-size: 0.8em;
+            }
+
+            .decoration-items {
+                grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
+                gap: 8px;
+            }
+
+            .decoration-item {
+                font-size: 1.3em;
+                min-height: 45px;
+                padding: 8px;
+            }
+
+            button {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: more) {
+            .snowball {
+                border-width: 3px;
+            }
+
+            .decoration-item {
+                border-width: 3px;
+            }
+
+            button {
+                border: 2px solid #000;
+            }
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #4a7ba7;
+            padding: 40px 20px;
+            font-size: 1.1em;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Snowflakes -->
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+
+    <div class="container">
+        <h1>⛄ Snowman Builder</h1>
+        <p class="subtitle">Build and decorate your snowman! Click to add snowballs, then drag decorations onto your creation.</p>
+
+        <div class="game-wrapper">
+            <!-- Snowman Canvas -->
+            <div class="snowman-canvas" id="canvas" role="region" aria-label="Snowman building canvas">
+                <div class="snowman-container" id="snowmanContainer">
+                    <div id="emptyState" class="empty-state">
+                        <div class="empty-state-icon">❄</div>
+                        <p>Click "Add Snowball" to start building!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Decoration Palette -->
+            <div class="decoration-palette">
+                <!-- Snowballs Control -->
+                <div class="palette-section">
+                    <div class="palette-title">Build Your Snowman</div>
+                    <button class="btn-add-snowball" id="addSnowballBtn" aria-label="Add a snowball to build the snowman">
+                        ➕ Add Snowball
+                    </button>
+                    <div class="status-message" id="statusMessage" role="status" aria-live="polite"></div>
+                </div>
+
+                <!-- Hats -->
+                <div class="palette-section">
+                    <div class="palette-title">🎩 Hats</div>
+                    <div class="decoration-items">
+                        <button class="decoration-item" draggable="true" data-decoration="🎩" aria-label="Top hat">🎩</button>
+                        <button class="decoration-item" draggable="true" data-decoration="🧢" aria-label="Baseball cap">🧢</button>
+                        <button class="decoration-item" draggable="true" data-decoration="👑" aria-label="Crown">👑</button>
+                        <button class="decoration-item" draggable="true" data-decoration="🎄" aria-label="Christmas tree">🎄</button>
+                    </div>
+                </div>
+
+                <!-- Face Features -->
+                <div class="palette-section">
+                    <div class="palette-title">👀 Face Features</div>
+                    <div class="decoration-items">
+                        <button class="decoration-item" draggable="true" data-decoration="⚫" aria-label="Coal eyes">⚫</button>
+                        <button class="decoration-item" draggable="true" data-decoration="🔴" aria-label="Red nose">🔴</button>
+                        <button class="decoration-item" draggable="true" data-decoration="🥕" aria-label="Carrot nose">🥕</button>
+                        <button class="decoration-item" draggable="true" data-decoration="😊" aria-label="Smile">😊</button>
+                    </div>
+                </div>
+
+                <!-- Accessories -->
+                <div class="palette-section">
+                    <div class="palette-title">🧣 Accessories</div>
+                    <div class="decoration-items">
+                        <button class="decoration-item" draggable="true" data-decoration="🧣" aria-label="Scarf">🧣</button>
+                        <button class="decoration-item" draggable="true" data-decoration="🎀" aria-label="Bow">🎀</button>
+                        <button class="decoration-item" draggable="true" data-decoration="💼" aria-label="Briefcase">💼</button>
+                        <button class="decoration-item" draggable="true" data-decoration="🎸" aria-label="Guitar">🎸</button>
+                    </div>
+                </div>
+
+                <!-- Winter Items -->
+                <div class="palette-section">
+                    <div class="palette-title">❄️ Winter Items</div>
+                    <div class="decoration-items">
+                        <button class="decoration-item" draggable="true" data-decoration="⛄" aria-label="Snowman">⛄</button>
+                        <button class="decoration-item" draggable="true" data-decoration="☃️" aria-label="Snowman with snow">☃️</button>
+                        <button class="decoration-item" draggable="true" data-decoration="❄️" aria-label="Snowflake">❄️</button>
+                        <button class="decoration-item" draggable="true" data-decoration="🎿" aria-label="Skis">🎿</button>
+                    </div>
+                </div>
+
+                <!-- Reset Button -->
+                <button class="btn-reset" id="resetBtn" aria-label="Reset and start over">🔄 Start Over</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            snowballs: 0,
+            decorations: [],
+            maxSnowballs: 3
+        };
+
+        // DOM Elements
+        const canvas = document.getElementById('canvas');
+        const snowmanContainer = document.getElementById('snowmanContainer');
+        const addSnowballBtn = document.getElementById('addSnowballBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const statusMessage = document.getElementById('statusMessage');
+        const emptyState = document.getElementById('emptyState');
+
+        // Decoration items
+        const decorationItems = document.querySelectorAll('.decoration-item[data-decoration]');
+
+        // Initialize
+        function init() {
+            addSnowballBtn.addEventListener('click', addSnowball);
+            resetBtn.addEventListener('click', reset);
+            decorationItems.forEach(item => {
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragend', handleDragEnd);
+            });
+            canvas.addEventListener('dragover', handleDragOver);
+            canvas.addEventListener('drop', handleDrop);
+            canvas.addEventListener('dragleave', handleDragLeave);
+            updateUI();
+        }
+
+        // Add snowball
+        function addSnowball() {
+            if (gameState.snowballs < gameState.maxSnowballs) {
+                gameState.snowballs++;
+                renderSnowman();
+                updateUI();
+                statusMessage.textContent = `Snowball ${gameState.snowballs} added!`;
+                setTimeout(() => {
+                    statusMessage.textContent = '';
+                }, 2000);
+            }
+        }
+
+        // Render snowman
+        function renderSnowman() {
+            // Clear container
+            snowmanContainer.innerHTML = '';
+
+            if (gameState.snowballs === 0) {
+                snowmanContainer.appendChild(emptyState.cloneNode(true));
+                return;
+            }
+
+            // Create snowballs
+            if (gameState.snowballs >= 1) {
+                const bottom = document.createElement('div');
+                bottom.className = 'snowball bottom';
+                bottom.setAttribute('aria-label', 'Bottom snowball');
+                snowmanContainer.appendChild(bottom);
+            }
+
+            if (gameState.snowballs >= 2) {
+                const middle = document.createElement('div');
+                middle.className = 'snowball middle';
+                middle.setAttribute('aria-label', 'Middle snowball');
+                snowmanContainer.appendChild(middle);
+            }
+
+            if (gameState.snowballs >= 3) {
+                const top = document.createElement('div');
+                top.className = 'snowball top';
+                top.setAttribute('aria-label', 'Top snowball (head)');
+                snowmanContainer.appendChild(top);
+            }
+
+            // Render decorations
+            gameState.decorations.forEach((dec, index) => {
+                const decoration = document.createElement('div');
+                decoration.className = 'decoration';
+                decoration.textContent = dec.emoji;
+                decoration.style.left = dec.x + 'px';
+                decoration.style.top = dec.y + 'px';
+                decoration.setAttribute('aria-label', `Decoration: ${dec.emoji}`);
+                decoration.setAttribute('tabindex', '0');
+                decoration.addEventListener('keydown', (e) => {
+                    if (e.key === 'Delete' || e.key === 'Backspace') {
+                        removeDecoration(index);
+                    }
+                });
+                decoration.addEventListener('click', () => {
+                    removeDecoration(index);
+                });
+                snowmanContainer.appendChild(decoration);
+            });
+        }
+
+        // Handle drag start
+        let draggedDecoration = null;
+
+        function handleDragStart(e) {
+            draggedDecoration = e.target.getAttribute('data-decoration');
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'copy';
+            e.dataTransfer.setData('text/plain', draggedDecoration);
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        // Handle drop
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            canvas.style.background = 'linear-gradient(180deg, #d0e8f2 0%, #b8dce8 100%)';
+        }
+
+        function handleDragLeave(e) {
+            if (e.target === canvas) {
+                canvas.style.background = 'linear-gradient(180deg, #e8f4f8 0%, #d0e8f2 100%)';
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            canvas.style.background = 'linear-gradient(180deg, #e8f4f8 0%, #d0e8f2 100%)';
+
+            if (gameState.snowballs === 0) {
+                statusMessage.textContent = 'Build a snowman first!';
+                setTimeout(() => {
+                    statusMessage.textContent = '';
+                }, 2000);
+                return;
+            }
+
+            const emoji = e.dataTransfer.getData('text/plain');
+            const rect = snowmanContainer.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+            const x = e.clientX - canvasRect.left - rect.left;
+            const y = e.clientY - canvasRect.top - rect.top;
+
+            // Constrain to container
+            const constrainedX = Math.max(0, Math.min(x, snowmanContainer.offsetWidth - 30));
+            const constrainedY = Math.max(0, Math.min(y, snowmanContainer.offsetHeight - 30));
+
+            gameState.decorations.push({
+                emoji: emoji,
+                x: constrainedX,
+                y: constrainedY
+            });
+
+            renderSnowman();
+            statusMessage.textContent = `${emoji} added to your snowman!`;
+            setTimeout(() => {
+                statusMessage.textContent = '';
+            }, 2000);
+        }
+
+        // Remove decoration
+        function removeDecoration(index) {
+            gameState.decorations.splice(index, 1);
+            renderSnowman();
+            statusMessage.textContent = 'Decoration removed!';
+            setTimeout(() => {
+                statusMessage.textContent = '';
+            }, 1500);
+        }
+
+        // Reset game
+        function reset() {
+            gameState.snowballs = 0;
+            gameState.decorations = [];
+            renderSnowman();
+            updateUI();
+            statusMessage.textContent = 'Snowman reset! Start building again.';
+            setTimeout(() => {
+                statusMessage.textContent = '';
+            }, 2000);
+        }
+
+        // Update UI
+        function updateUI() {
+            addSnowballBtn.disabled = gameState.snowballs >= gameState.maxSnowballs;
+            if (gameState.snowballs >= gameState.maxSnowballs) {
+                addSnowballBtn.textContent = '✓ Snowman Complete!';
+            } else {
+                addSnowballBtn.textContent = `➕ Add Snowball (${gameState.snowballs}/${gameState.maxSnowballs})`;
+            }
+        }
+
+        // Start the game
+        init();
+    </script>
+</body>
+</html>
