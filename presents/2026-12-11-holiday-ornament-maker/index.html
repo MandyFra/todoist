@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holiday Ornament Maker</title>
+    <style>
+        :root {
+            --primary-red: #c41e3a;
+            --primary-green: #165b33;
+            --gold: #ffd700;
+            --silver: #c0c0c0;
+            --white: #ffffff;
+            --dark-bg: #1a1a1a;
+            --light-bg: #f5f5f5;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            --focus-color: #4a90e2;
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--primary-red) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: var(--white);
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .canvas-section {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ornament-canvas {
+            width: 300px;
+            height: 350px;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3), transparent);
+            border-radius: 50%;
+            position: relative;
+            margin-bottom: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2), inset -5px -5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .ornament-base {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .ornament-pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .ornament-decoration {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.7;
+            transition: var(--transition);
+        }
+
+        .ornament-top {
+            width: 60px;
+            height: 30px;
+            background: linear-gradient(to right, var(--gold), var(--silver), var(--gold));
+            border-radius: 50% 50% 0 0;
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5);
+        }
+
+        .ornament-string {
+            width: 3px;
+            height: 40px;
+            background: linear-gradient(to right, var(--gold), var(--silver));
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .controls-section {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+
+        .color-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+            gap: 10px;
+        }
+
+        .color-btn {
+            width: 50px;
+            height: 50px;
+            border: 3px solid transparent;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .color-btn:focus-visible {
+            outline: 3px solid var(--focus-color);
+            outline-offset: 2px;
+        }
+
+        .color-btn.active {
+            border-color: var(--text-dark);
+            box-shadow: 0 0 0 3px var(--white), 0 0 0 6px var(--text-dark);
+        }
+
+        .pattern-options,
+        .decoration-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 10px;
+        }
+
+        .pattern-btn,
+        .decoration-btn {
+            padding: 12px;
+            border: 2px solid var(--silver);
+            background: var(--light-bg);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .pattern-btn:hover,
+        .decoration-btn:hover {
+            background: var(--gold);
+            border-color: var(--primary-red);
+            transform: translateY(-2px);
+        }
+
+        .pattern-btn:focus-visible,
+        .decoration-btn:focus-visible {
+            outline: 3px solid var(--focus-color);
+            outline-offset: 2px;
+        }
+
+        .pattern-btn.active,
+        .decoration-btn.active {
+            background: var(--primary-red);
+            color: var(--white);
+            border-color: var(--primary-red);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: var(--primary-red);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: #a01830;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(196, 30, 58, 0.3);
+        }
+
+        .btn-primary:focus-visible {
+            outline: 3px solid var(--focus-color);
+            outline-offset: 2px;
+        }
+
+        .btn-secondary {
+            background: var(--primary-green);
+            color: var(--white);
+        }
+
+        .btn-secondary:hover {
+            background: #0f4620;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(22, 91, 51, 0.3);
+        }
+
+        .btn-secondary:focus-visible {
+            outline: 3px solid var(--focus-color);
+            outline-offset: 2px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .gallery-section {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .gallery-section h2 {
+            margin-bottom: 20px;
+            color: var(--text-dark);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .gallery-item {
+            aspect-ratio: 1;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: relative;
+            border: 3px solid transparent;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .gallery-item:focus-visible {
+            outline: 3px solid var(--focus-color);
+            outline-offset: 2px;
+        }
+
+        .gallery-item button {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            background: rgba(196, 30, 58, 0.9);
+            color: var(--white);
+            border-radius: 50%;
+            font-size: 0.8rem;
+            display: none;
+        }
+
+        .gallery-item:hover button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-gallery {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .status-message {
+            padding: 12px 16px;
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .ornament-canvas {
+                width: 250px;
+                height: 300px;
+            }
+
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎄 Holiday Ornament Maker</h1>
+            <p class="subtitle">Design your own festive ornament and build a collection!</p>
+        </header>
+
+        <div class="main-content">
+            <div class="canvas-section">
+                <div class="ornament-canvas" id="ornamentCanvas" role="img" aria-label="Your custom ornament preview">
+                    <div class="ornament-string"></div>
+                    <div class="ornament-top"></div>
+                    <div class="ornament-base" id="ornamentBase">
+                        <div class="ornament-pattern" id="ornamentPattern"></div>
+                        <div id="decorationsContainer"></div>
+                    </div>
+                </div>
+                <p style="text-align: center; color: #666; font-size: 0.9rem;">Your ornament preview</p>
+            </div>
+
+            <div class="controls-section">
+                <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+
+                <div class="control-group">
+                    <label for="colorSelect">Ornament Color</label>
+                    <div class="color-options" id="colorOptions"></div>
+                </div>
+
+                <div class="control-group">
+                    <label for="patternSelect">Pattern</label>
+                    <div class="pattern-options" id="patternOptions"></div>
+                </div>
+
+                <div class="control-group">
+                    <label for="decorationSelect">Decorations</label>
+                    <div class="decoration-options" id="decorationOptions"></div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-primary" id="saveBtn" aria-label="Save this ornament to your collection">Save Ornament</button>
+                    <button class="btn-secondary" id="randomBtn" aria-label="Generate a random ornament design">Random Design</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="gallery-section">
+            <h2>Your Ornament Collection</h2>
+            <div class="gallery-grid" id="gallery">
+                <div class="empty-gallery">No ornaments yet. Create and save one to get started!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Color palette
+        const colors = [
+            { name: 'Red', value: '#c41e3a' },
+            { name: 'Green', value: '#165b33' },
+            { name: 'Gold', value: '#ffd700' },
+            { name: 'Silver', value: '#c0c0c0' },
+            { name: 'Blue', value: '#0066cc' },
+            { name: 'Purple', value: '#800080' },
+            { name: 'White', value: '#ffffff' },
+            { name: 'Pink', value: '#ff69b4' }
+        ];
+
+        // Patterns
+        const patterns = [
+            { name: 'Solid', id: 'solid' },
+            { name: 'Stripes', id: 'stripes' },
+            { name: 'Dots', id: 'dots' },
+            { name: 'Sparkles', id: 'sparkles' }
+        ];
+
+        // Decorations
+        const decorations = [
+            { name: 'None', id: 'none', emoji: '✨' },
+            { name: 'Snowflakes', id: 'snowflakes', emoji: '❄️' },
+            { name: 'Stars', id: 'stars', emoji: '⭐' },
+            { name: 'Holly', id: 'holly', emoji: '🎄' },
+            { name: 'Bells', id: 'bells', emoji: '🔔' },
+            { name: 'Candy', id: 'candy', emoji: '🍭' }
+        ];
+
+        // State
+        let currentOrnament = {
+            color: colors[0].value,
+            pattern: 'solid',
+            decorations: 'none'
+        };
+
+        let savedOrnaments = [];
+
+        // Initialize
+        function init() {
+            loadSavedOrnaments();
+            renderColorOptions();
+            renderPatternOptions();
+            renderDecorationOptions();
+            updateOrnamentPreview();
+            attachEventListeners();
+        }
+
+        // Render color options
+        function renderColorOptions() {
+            const container = document.getElementById('colorOptions');
+            container.innerHTML = '';
+            colors.forEach((color, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'color-btn';
+                btn.style.backgroundColor = color.value;
+                btn.setAttribute('aria-label', `Select ${color.name} color`);
+                btn.setAttribute('aria-pressed', color.value === currentOrnament.color);
+                if (color.value === currentOrnament.color) {
+                    btn.classList.add('active');
+                }
+                btn.addEventListener('click', () => {
+                    currentOrnament.color = color.value;
+                    updateColorButtons();
+                    updateOrnamentPreview();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        // Render pattern options
+        function renderPatternOptions() {
+            const container = document.getElementById('patternOptions');
+            container.innerHTML = '';
+            patterns.forEach((pattern) => {
+                const btn = document.createElement('button');
+                btn.className = 'pattern-btn';
+                btn.textContent = pattern.name;
+                btn.setAttribute('aria-label', `Select ${pattern.name} pattern`);
+                btn.setAttribute('aria-pressed', pattern.id === currentOrnament.pattern);
+                if (pattern.id === currentOrnament.pattern) {
+                    btn.classList.add('active');
+                }
+                btn.addEventListener('click', () => {
+                    currentOrnament.pattern = pattern.id;
+                    updatePatternButtons();
+                    updateOrnamentPreview();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        // Render decoration options
+        function renderDecorationOptions() {
+            const container = document.getElementById('decorationOptions');
+            container.innerHTML = '';
+            decorations.forEach((decoration) => {
+                const btn = document.createElement('button');
+                btn.className = 'decoration-btn';
+                btn.textContent = decoration.emoji;
+                btn.setAttribute('aria-label', `Select ${decoration.name} decoration`);
+                btn.setAttribute('aria-pressed', decoration.id === currentOrnament.decorations);
+                if (decoration.id === currentOrnament.decorations) {
+                    btn.classList.add('active');
+                }
+                btn.addEventListener('click', () => {
+                    currentOrnament.decorations = decoration.id;
+                    updateDecorationButtons();
+                    updateOrnamentPreview();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        // Update color buttons
+        function updateColorButtons() {
+            document.querySelectorAll('.color-btn').forEach((btn, index) => {
+                const isActive = colors[index].value === currentOrnament.color;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-pressed', isActive);
+            });
+        }
+
+        // Update pattern buttons
+        function updatePatternButtons() {
+            document.querySelectorAll('.pattern-btn').forEach((btn, index) => {
+                const isActive = patterns[index].id === currentOrnament.pattern;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-pressed', isActive);
+            });
+        }
+
+        // Update decoration buttons
+        function updateDecorationButtons() {
+            document.querySelectorAll('.decoration-btn').forEach((btn, index) => {
+                const isActive = decorations[index].id === currentOrnament.decorations;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-pressed', isActive);
+            });
+        }
+
+        // Update ornament preview
+        function updateOrnamentPreview() {
+            const base = document.getElementById('ornamentBase');
+            base.style.backgroundColor = currentOrnament.color;
+
+            // Update pattern
+            const patternDiv = document.getElementById('ornamentPattern');
+            patternDiv.style.backgroundImage = getPatternStyle(currentOrnament.pattern);
+
+            // Update decorations
+            updateDecorations();
+        }
+
+        // Get pattern style
+        function getPatternStyle(pattern) {
+            const patterns = {
+                solid: 'none',
+                stripes: 'repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.1) 10px, rgba(0,0,0,0.1) 20px)',
+                dots: 'radial-gradient(circle, rgba(0,0,0,0.1) 2px, transparent 2px)',
+                sparkles: 'radial-gradient(circle, rgba(255,255,255,0.3) 1px, transparent 1px)'
+            };
+            return patterns[pattern] || 'none';
+        }
+
+        // Update decorations
+        function updateDecorations() {
+            const container = document.getElementById('decorationsContainer');
+            container.innerHTML = '';
+
+            if (currentOrnament.decorations === 'none') return;
+
+            const decorationMap = {
+                snowflakes: ['❄️', '❄️', '❄️', '❄️'],
+                stars: ['⭐', '⭐', '⭐', '⭐'],
+                holly: ['🎄', '🎄', '🎄', '🎄'],
+                bells: ['🔔', '🔔', '🔔', '🔔'],
+                candy: ['🍭', '🍭', '🍭', '🍭']
+            };
+
+            const emojis = decorationMap[currentOrnament.decorations] || [];
+            emojis.forEach((emoji, index) => {
+                const dec = document.createElement('div');
+                dec.className = 'ornament-decoration';
+                dec.textContent = emoji;
+                dec.style.left = (25 + Math.cos((index / emojis.length) * Math.PI * 2) * 35) + '%';
+                dec.style.top = (25 + Math.sin((index / emojis.length) * Math.PI * 2) * 35) + '%';
+                dec.style.transform = 'translate(-50%, -50%)';
+                container.appendChild(dec);
+            });
+        }
+
+        // Save ornament
+        function saveOrnament() {
+            const ornament = JSON.parse(JSON.stringify(currentOrnament));
+            savedOrnaments.push(ornament);
+            localStorage.setItem('savedOrnaments', JSON.stringify(savedOrnaments));
+            renderGallery();
+            showStatus('Ornament saved to your collection!', 'success');
+        }
+
+        // Load saved ornaments
+        function loadSavedOrnaments() {
+            const saved = localStorage.getItem('savedOrnaments');
+            savedOrnaments = saved ? JSON.parse(saved) : [];
+            renderGallery();
+        }
+
+        // Render gallery
+        function renderGallery() {
+            const gallery = document.getElementById('gallery');
+            gallery.innerHTML = '';
+
+            if (savedOrnaments.length === 0) {
+                gallery.innerHTML = '<div class="empty-gallery">No ornaments yet. Create and save one to get started!</div>';
+                return;
+            }
+
+            savedOrnaments.forEach((ornament, index) => {
+                const item = document.createElement('div');
+                item.className = 'gallery-item';
+                item.style.backgroundColor = ornament.color;
+                item.style.backgroundImage = getPatternStyle(ornament.pattern);
+                item.setAttribute('role', 'button');
+                item.setAttribute('tabindex', '0');
+                item.setAttribute('aria-label', `Saved ornament ${index + 1}`);
+
+                // Add decorations
+                const decorContainer = document.createElement('div');
+                decorContainer.style.position = 'absolute';
+                decorContainer.style.width = '100%';
+                decorContainer.style.height = '100%';
+                decorContainer.style.borderRadius = '50%';
+                decorContainer.style.pointerEvents = 'none';
+
+                if (ornament.decorations !== 'none') {
+                    const decorationMap = {
+                        snowflakes: ['❄️', '❄️', '❄️', '❄️'],
+                        stars: ['⭐', '⭐', '⭐', '⭐'],
+                        holly: ['🎄', '🎄', '🎄', '🎄'],
+                        bells: ['🔔', '🔔', '🔔', '🔔'],
+                        candy: ['🍭', '🍭', '🍭', '🍭']
+                    };
+
+                    const emojis = decorationMap[ornament.decorations] || [];
+                    emojis.forEach((emoji, i) => {
+                        const dec = document.createElement('div');
+                        dec.textContent = emoji;
+                        dec.style.position = 'absolute';
+                        dec.style.fontSize = '0.8rem';
+                        dec.style.left = (25 + Math.cos((i / emojis.length) * Math.PI * 2) * 30) + '%';
+                        dec.style.top = (25 + Math.sin((i / emojis.length) * Math.PI * 2) * 30) + '%';
+                        dec.style.transform = 'translate(-50%, -50%)';
+                        decorContainer.appendChild(dec);
+                    });
+                }
+
+                item.appendChild(decorContainer);
+
+                // Delete button
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = '×';
+                deleteBtn.className = 'btn-small';
+                deleteBtn.style.position = 'absolute';
+                deleteBtn.style.top = '5px';
+                deleteBtn.style.right = '5px';
+                deleteBtn.style.width = '24px';
+                deleteBtn.style.height = '24px';
+                deleteBtn.style.padding = '0';
+                deleteBtn.style.background = 'rgba(196, 30, 58, 0.9)';
+                deleteBtn.style.color = 'white';
+                deleteBtn.style.borderRadius = '50%';
+                deleteBtn.style.fontSize = '0.8rem';
+                deleteBtn.setAttribute('aria-label', `Delete ornament ${index + 1}`);
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteOrnament(index);
+                });
+                item.appendChild(deleteBtn);
+
+                // Click to load
+                item.addEventListener('click', () => {
+                    currentOrnament = JSON.parse(JSON.stringify(ornament));
+                    updateOrnamentPreview();
+                    updateColorButtons();
+                    updatePatternButtons();
+                    updateDecorationButtons();
+                    showStatus('Ornament loaded!', 'info');
+                });
+
+                item.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        item.click();
+                    }
+                });
+
+                gallery.appendChild(item);
+            });
+        }
+
+        // Delete ornament
+        function deleteOrnament(index) {
+            savedOrnaments.splice(index, 1);
+            localStorage.setItem('savedOrnaments', JSON.stringify(savedOrnaments));
+            renderGallery();
+            showStatus('Ornament deleted', 'info');
+        }
+
+        // Generate random ornament
+        function generateRandom() {
+            currentOrnament.color = colors[Math.floor(Math.random() * colors.length)].value;
+            currentOrnament.pattern = patterns[Math.floor(Math.random() * patterns.length)].id;
+            currentOrnament.decorations = decorations[Math.floor(Math.random() * decorations.length)].id;
+            updateOrnamentPreview();
+            updateColorButtons();
+            updatePatternButtons();
+            updateDecorationButtons();
+            showStatus('Random ornament generated!', 'info');
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = `status-message show ${type}`;
+            setTimeout(() => {
+                statusEl.classList.remove('show');
+            }, 3000);
+        }
+
+        // Attach event listeners
+        function attachEventListeners() {
+            document.getElementById('saveBtn').addEventListener('click', saveOrnament);
+            document.getElementById('randomBtn').addEventListener('click', generateRandom);
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>
