@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Shirt Designer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+            min-height: 600px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 20px;
+            }
+        }
+
+        .preview-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .shirt-container {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .shirt-base {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            clip-path: polygon(
+                20% 0%, 80% 0%, 100% 15%, 100% 100%, 0% 100%, 0% 15%
+            );
+        }
+
+        .shirt-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: crosshair;
+            display: none;
+        }
+
+        .shirt-canvas.active {
+            display: block;
+        }
+
+        .controls-section {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .controls-section::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .controls-section::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .controls-section::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 3px;
+        }
+
+        .control-group {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .control-group h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .control-item {
+            margin-bottom: 12px;
+        }
+
+        .control-item:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 6px;
+        }
+
+        input[type="color"],
+        input[type="text"],
+        input[type="number"],
+        input[type="range"],
+        select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input[type="color"] {
+            height: 44px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            color: #333;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="range"]:focus,
+        select:focus,
+        input[type="color"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input[type="range"] {
+            padding: 0;
+            height: 6px;
+            cursor: pointer;
+        }
+
+        .range-value {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .button-group.full {
+            grid-template-columns: 1fr;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:focus {
+            outline: 2px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(0);
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-success {
+            background: #51cf66;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #40c057;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(81, 207, 102, 0.4);
+        }
+
+        .pattern-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .pattern-btn {
+            aspect-ratio: 1;
+            padding: 0;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pattern-btn:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .pattern-btn:focus {
+            outline: 2px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        .pattern-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .tool-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .tool-btn {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .tool-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .tool-btn:focus {
+            outline: 2px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        .tool-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .status-message {
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .download-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .download-btn {
+            width: 100%;
+        }
+
+        footer {
+            background: #f8f9fa;
+            padding: 16px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 Custom Shirt Designer</h1>
+            <p>Design your perfect shirt with colors, text, patterns, and freehand drawing</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Preview Section -->
+            <section class="preview-section" aria-label="Shirt Preview">
+                <div class="preview-label">Your Design</div>
+                <div class="shirt-container">
+                    <div class="shirt-base" id="shirtBase"></div>
+                    <canvas id="designCanvas" class="shirt-canvas"></canvas>
+                </div>
+            </section>
+
+            <!-- Controls Section -->
+            <section class="controls-section" aria-label="Design Controls">
+                <!-- Shirt Color Control -->
+                <div class="control-group">
+                    <h3>Shirt Color</h3>
+                    <div class="control-item">
+                        <label for="shirtColor">Base Color</label>
+                        <input type="color" id="shirtColor" value="#ffffff" aria-label="Shirt base color">
+                    </div>
+                </div>
+
+                <!-- Text Tool -->
+                <div class="control-group">
+                    <h3>Add Text</h3>
+                    <div class="control-item">
+                        <label for="textInput">Text</label>
+                        <input type="text" id="textInput" placeholder="Enter text..." aria-label="Text to add to shirt">
+                    </div>
+                    <div class="control-item">
+                        <label for="fontFamily">Font</label>
+                        <select id="fontFamily" aria-label="Font family for text">
+                            <option value="Arial">Arial</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="Courier New">Courier New</option>
+                            <option value="Comic Sans MS">Comic Sans MS</option>
+                            <option value="Trebuchet MS">Trebuchet MS</option>
+                            <option value="Verdana">Verdana</option>
+                        </select>
+                    </div>
+                    <div class="control-item">
+                        <label for="fontSize">Font Size <span class="range-value" id="fontSizeValue">24</span></label>
+                        <input type="range" id="fontSize" min="12" max="72" value="24" aria-label="Font size">
+                    </div>
+                    <div class="control-item">
+                        <label for="textColor">Text Color</label>
+                        <input type="color" id="textColor" value="#000000" aria-label="Text color">
+                    </div>
+                    <div class="button-group full">
+                        <button class="btn-primary" id="addTextBtn" aria-label="Add text to shirt">Add Text</button>
+                    </div>
+                </div>
+
+                <!-- Drawing Tool -->
+                <div class="control-group">
+                    <h3>Drawing Tool</h3>
+                    <div class="control-item">
+                        <label for="brushColor">Brush Color</label>
+                        <input type="color" id="brushColor" value="#000000" aria-label="Brush color">
+                    </div>
+                    <div class="control-item">
+                        <label for="brushSize">Brush Size <span class="range-value" id="brushSizeValue">5</span></label>
+                        <input type="range" id="brushSize" min="1" max="30" value="5" aria-label="Brush size">
+                    </div>
+                    <div class="button-group full">
+                        <button class="btn-primary tool-btn" id="drawBtn" aria-label="Activate drawing tool">Draw</button>
+                        <button class="btn-secondary tool-btn" id="eraserBtn" aria-label="Activate eraser tool">Erase</button>
+                    </div>
+                </div>
+
+                <!-- Patterns Library -->
+                <div class="control-group">
+                    <h3>Patterns & Shapes</h3>
+                    <div class="pattern-grid">
+                        <button class="pattern-btn" id="stripes" title="Add stripes pattern" aria-label="Add stripes pattern">≡</button>
+                        <button class="pattern-btn" id="dots" title="Add dots pattern" aria-label="Add dots pattern">⚫</button>
+                        <button class="pattern-btn" id="polka" title="Add polka dots pattern" aria-label="Add polka dots pattern">●</button>
+                        <button class="pattern-btn" id="checkerboard" title="Add checkerboard pattern" aria-label="Add checkerboard pattern">▦</button>
+                        <button class="pattern-btn" id="waves" title="Add waves pattern" aria-label="Add waves pattern">≈</button>
+                        <button class="pattern-btn" id="grid" title="Add grid pattern" aria-label="Add grid pattern">⊞</button>
+                    </div>
+                </div>
+
+                <!-- Clear & Download -->
+                <div class="control-group">
+                    <h3>Actions</h3>
+                    <div class="button-group full">
+                        <button class="btn-danger" id="clearBtn" aria-label="Clear all designs">Clear All</button>
+                        <button class="btn-success" id="downloadBtn" aria-label="Download shirt design as image">Download</button>
+                    </div>
+                    <div class="status-message" id="statusMessage" role="status" aria-live="polite"></div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Design your custom shirt • Download as PNG • No limits, just creativity!</p>
+        </footer>
+    </div>
+
+    <script>
+        // Canvas setup
+        const designCanvas = document.getElementById('designCanvas');
+        const ctx = designCanvas.getContext('2d');
+        const shirtBase = document.getElementById('shirtBase');
+        const shirtContainer = document.querySelector('.shirt-container');
+
+        // Set canvas size to match container
+        function resizeCanvas() {
+            designCanvas.width = shirtContainer.offsetWidth;
+            designCanvas.height = shirtContainer.offsetHeight;
+            redrawCanvas();
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // State management
+        let state = {
+            shirtColor: '#ffffff',
+            isDrawing: false,
+            currentTool: null,
+            layers: [],
+            history: []
+        };
+
+        // UI Elements
+        const shirtColorInput = document.getElementById('shirtColor');
+        const textInput = document.getElementById('textInput');
+        const fontFamilySelect = document.getElementById('fontFamily');
+        const fontSizeInput = document.getElementById('fontSize');
+        const fontSizeValue = document.getElementById('fontSizeValue');
+        const textColorInput = document.getElementById('textColor');
+        const addTextBtn = document.getElementById('addTextBtn');
+        const brushColorInput = document.getElementById('brushColor');
+        const brushSizeInput = document.getElementById('brushSize');
+        const brushSizeValue = document.getElementById('brushSizeValue');
+        const drawBtn = document.getElementById('drawBtn');
+        const eraserBtn = document.getElementById('eraserBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const statusMessage = document.getElementById('statusMessage');
+
+        // Event Listeners - Shirt Color
+        shirtColorInput.addEventListener('change', (e) => {
+            state.shirtColor = e.target.value;
+            shirtBase.style.backgroundColor = state.shirtColor;
+            saveToHistory();
+        });
+
+        // Event Listeners - Font Size
+        fontSizeInput.addEventListener('input', (e) => {
+            fontSizeValue.textContent = e.target.value;
+        });
+
+        // Event Listeners - Brush Size
+        brushSizeInput.addEventListener('input', (e) => {
+            brushSizeValue.textContent = e.target.value;
+        });
+
+        // Event Listeners - Text Tool
+        addTextBtn.addEventListener('click', () => {
+            const text = textInput.value.trim();
+            if (text) {
+                addTextToCanvas(text);
+                textInput.value = '';
+                showStatus('Text added!', 'success');
+            } else {
+                showStatus('Please enter text', 'error');
+            }
+        });
+
+        textInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTextBtn.click();
+            }
+        });
+
+        // Event Listeners - Drawing Tools
+        drawBtn.addEventListener('click', () => {
+            toggleTool('draw');
+        });
+
+        eraserBtn.addEventListener('click', () => {
+            toggleTool('eraser');
+        });
+
+        // Event Listeners - Patterns
+        document.getElementById('stripes').addEventListener('click', () => addPattern('stripes'));
+        document.getElementById('dots').addEventListener('click', () => addPattern('dots'));
+        document.getElementById('polka').addEventListener('click', () => addPattern('polka'));
+        document.getElementById('checkerboard').addEventListener('click', () => addPattern('checkerboard'));
+        document.getElementById('waves').addEventListener('click', () => addPattern('waves'));
+        document.getElementById('grid').addEventListener('click', () => addPattern('grid'));
+
+        // Event Listeners - Clear & Download
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear all designs?')) {
+                state.layers = [];
+                state.history = [];
+                redrawCanvas();
+                showStatus('Design cleared!', 'success');
+            }
+        });
+
+        downloadBtn.addEventListener('click', downloadDesign);
+
+        // Canvas Drawing Events
+        designCanvas.addEventListener('mousedown', startDrawing);
+        designCanvas.addEventListener('mousemove', draw);
+        designCanvas.addEventListener('mouseup', stopDrawing);
+        designCanvas.addEventListener('mouseout', stopDrawing);
+
+        // Touch events for mobile
+        designCanvas.addEventListener('touchstart', handleTouchStart);
+        designCanvas.addEventListener('touchmove', handleTouchMove);
+        designCanvas.addEventListener('touchend', stopDrawing);
+
+        function handleTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousedown', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            designCanvas.dispatchEvent(mouseEvent);
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            designCanvas.dispatchEvent(mouseEvent);
+        }
+
+        function toggleTool(tool) {
+            if (state.currentTool === tool) {
+                state.currentTool = null;
+                designCanvas.classList.remove('active');
+                drawBtn.classList.remove('active');
+                eraserBtn.classList.remove('active');
+            } else {
+                state.currentTool = tool;
+                designCanvas.classList.add('active');
+                drawBtn.classList.toggle('active', tool === 'draw');
+                eraserBtn.classList.toggle('active', tool === 'eraser');
+            }
+        }
+
+        function startDrawing(e) {
+            if (!state.currentTool) return;
+            state.isDrawing = true;
+            const rect = designCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        function draw(e) {
+            if (!state.isDrawing || !state.currentTool) return;
+
+            const rect = designCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            if (state.currentTool === 'draw') {
+                ctx.strokeStyle = brushColorInput.value;
+                ctx.lineWidth = brushSizeInput.value;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            } else if (state.currentTool === 'eraser') {
+                ctx.clearRect(x - brushSizeInput.value / 2, y - brushSizeInput.value / 2, brushSizeInput.value, brushSizeInput.value);
+            }
+        }
+
+        function stopDrawing() {
+            if (state.isDrawing) {
+                state.isDrawing = false;
+                ctx.closePath();
+                saveToHistory();
+            }
+        }
+
+        function addTextToCanvas(text) {
+            const fontSize = fontSizeInput.value;
+            const fontFamily = fontFamilySelect.value;
+            const textColor = textColorInput.value;
+
+            ctx.font = `${fontSize}px ${fontFamily}`;
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const x = designCanvas.width / 2;
+            const y = designCanvas.height / 2;
+
+            ctx.fillText(text, x, y);
+            saveToHistory();
+        }
+
+        function addPattern(patternType) {
+            const patternColor = brushColorInput.value;
+            const width = designCanvas.width;
+            const height = designCanvas.height;
+
+            switch (patternType) {
+                case 'stripes':
+                    drawStripes(patternColor);
+                    break;
+                case 'dots':
+                    drawDots(patternColor);
+                    break;
+                case 'polka':
+                    drawPolkaDots(patternColor);
+                    break;
+                case 'checkerboard':
+                    drawCheckerboard(patternColor);
+                    break;
+                case 'waves':
+                    drawWaves(patternColor);
+                    break;
+                case 'grid':
+                    drawGrid(patternColor);
+                    break;
+            }
+            saveToHistory();
+            showStatus(`${patternType} pattern added!`, 'success');
+        }
+
+        function drawStripes(color) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 10;
+            for (let i = 0; i < designCanvas.width; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, designCanvas.height);
+                ctx.stroke();
+            }
+        }
+
+        function drawDots(color) {
+            ctx.fillStyle = color;
+            const dotSize = 8;
+            for (let x = 0; x < designCanvas.width; x += 30) {
+                for (let y = 0; y < designCanvas.height; y += 30) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, dotSize, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function drawPolkaDots(color) {
+            ctx.fillStyle = color;
+            const dotSize = 12;
+            for (let x = 20; x < designCanvas.width; x += 50) {
+                for (let y = 20; y < designCanvas.height; y += 50) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, dotSize, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function drawCheckerboard(color) {
+            ctx.fillStyle = color;
+            const squareSize = 20;
+            for (let x = 0; x < designCanvas.width; x += squareSize) {
+                for (let y = 0; y < designCanvas.height; y += squareSize) {
+                    if ((x / squareSize + y / squareSize) % 2 === 0) {
+                        ctx.fillRect(x, y, squareSize, squareSize);
+                    }
+                }
+            }
+        }
+
+        function drawWaves(color) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            const amplitude = 15;
+            const frequency = 0.02;
+
+            for (let x = 0; x < designCanvas.width; x += 30) {
+                ctx.beginPath();
+                for (let i = 0; i < designCanvas.height; i++) {
+                    const y = amplitude * Math.sin(i * frequency) + i;
+                    if (i === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.stroke();
+            }
+        }
+
+        function drawGrid(color) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1;
+            const gridSize = 20;
+
+            for (let x = 0; x < designCanvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, designCanvas.height);
+                ctx.stroke();
+            }
+
+            for (let y = 0; y < designCanvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(designCanvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        function saveToHistory() {
+            state.history.push(designCanvas.toDataURL());
+        }
+
+        function redrawCanvas() {
+            ctx.clearRect(0, 0, designCanvas.width, designCanvas.height);
+        }
+
+        function downloadDesign() {
+            const link = document.createElement('a');
+            link.href = designCanvas.toDataURL('image/png');
+            link.download = `shirt-design-${Date.now()}.png`;
+            link.click();
+            showStatus('Design downloaded!', 'success');
+        }
+
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message show ${type}`;
+            setTimeout(() => {
+                statusMessage.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize
+        shirtBase.style.backgroundColor = state.shirtColor;
+    </script>
+</body>
+</html>
