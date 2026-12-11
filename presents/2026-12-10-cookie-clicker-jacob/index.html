@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Clicker - Jacob's Bakery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #8B4513;
+            --secondary-color: #D2691E;
+            --accent-color: #FFD700;
+            --text-dark: #2C1810;
+            --text-light: #F5DEB3;
+            --bg-light: #FFF8DC;
+            --bg-dark: #3E2723;
+            --success-color: #4CAF50;
+            --warning-color: #FF9800;
+            --error-color: #F44336;
+            --focus-color: #0066CC;
+            --focus-outline: 3px solid var(--focus-color);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-light) 0%, #FFEFD5 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #2C1810 100%);
+            color: var(--text-light);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+        }
+
+        body.dark-mode .subtitle {
+            color: var(--accent-color);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        button:focus-visible {
+            outline: var(--focus-outline);
+            outline-offset: 2px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .theme-toggle {
+            background-color: var(--accent-color);
+            color: var(--text-dark);
+        }
+
+        .theme-toggle:hover {
+            background-color: #FFC700;
+        }
+
+        .reset-btn {
+            background-color: var(--error-color);
+        }
+
+        .reset-btn:hover {
+            background-color: #E53935;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        .game-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        body.dark-mode .game-section {
+            background: rgba(60, 39, 35, 0.9);
+        }
+
+        .stats {
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: var(--secondary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        body.dark-mode .stat-label {
+            color: var(--accent-color);
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        body.dark-mode .stat-value {
+            color: var(--accent-color);
+        }
+
+        .cookie-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            font-size: 80px;
+            margin: 20px auto;
+            background: radial-gradient(circle at 30% 30%, #D2691E, #8B4513);
+            border: 8px solid var(--accent-color);
+            box-shadow: 0 10px 30px rgba(139, 69, 19, 0.3), inset -5px -5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.1s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cookie-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(139, 69, 19, 0.4), inset -5px -5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .cookie-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.2), inset -5px -5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .cookie-button:focus-visible {
+            outline: var(--focus-outline);
+            outline-offset: 4px;
+        }
+
+        .cookie-click-animation {
+            position: absolute;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            color: var(--accent-color);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-60px) scale(0.8);
+            }
+        }
+
+        .upgrades-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-mode .upgrades-section {
+            background: rgba(60, 39, 35, 0.9);
+        }
+
+        .upgrades-section h2 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        body.dark-mode .upgrades-section h2 {
+            color: var(--accent-color);
+        }
+
+        .upgrades-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .upgrade-card {
+            background: linear-gradient(135deg, var(--accent-color) 0%, #FFD700 100%);
+            border: 3px solid var(--primary-color);
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upgrade-card:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(139, 69, 19, 0.3);
+        }
+
+        .upgrade-card:focus-visible {
+            outline: var(--focus-outline);
+            outline-offset: 2px;
+        }
+
+        .upgrade-card.purchased {
+            background: linear-gradient(135deg, var(--success-color) 0%, #45a049 100%);
+            border-color: #2E7D32;
+            opacity: 0.7;
+            cursor: default;
+        }
+
+        .upgrade-card.purchased::after {
+            content: '✓';
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 1.5em;
+            color: white;
+            font-weight: bold;
+        }
+
+        .upgrade-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: linear-gradient(135deg, #CCCCCC 0%, #AAAAAA 100%);
+            border-color: #888888;
+        }
+
+        .upgrade-icon {
+            font-size: 2em;
+            margin-bottom: 8px;
+        }
+
+        .upgrade-name {
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+        }
+
+        .upgrade-card.purchased .upgrade-name {
+            color: white;
+        }
+
+        .upgrade-cost {
+            font-size: 0.8em;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .upgrade-card.purchased .upgrade-cost {
+            color: white;
+        }
+
+        .upgrade-card.disabled .upgrade-cost {
+            color: #555;
+        }
+
+        .upgrade-card.disabled .upgrade-name {
+            color: #555;
+        }
+
+        .upgrade-card.disabled .upgrade-icon {
+            opacity: 0.5;
+        }
+
+        .cps-display {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(76, 175, 80, 0.1);
+            border-left: 4px solid var(--success-color);
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .cps-label {
+            font-size: 0.9em;
+            color: var(--secondary-color);
+            margin-bottom: 5px;
+        }
+
+        body.dark-mode .cps-label {
+            color: var(--accent-color);
+        }
+
+        .cps-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--success-color);
+        }
+
+        .achievement-popup {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--success-color) 0%, #45a049 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.5s ease-out;
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .achievement-popup.hide {
+            animation: slideOut 0.5s ease-out forwards;
+        }
+
+        @keyframes slideOut {
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        .achievement-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .achievement-desc {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-color), var(--accent-color));
+            transition: width 0.3s ease;
+        }
+
+        .keyboard-hint {
+            font-size: 0.85em;
+            color: var(--secondary-color);
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(210, 105, 30, 0.1);
+            border-radius: 8px;
+        }
+
+        body.dark-mode .keyboard-hint {
+            color: var(--accent-color);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        .status-message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            min-height: 20px;
+        }
+
+        .status-message.success {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .status-message.error {
+            background: rgba(244, 67, 54, 0.2);
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--secondary-color);
+            font-size: 0.9em;
+        }
+
+        body.dark-mode .footer {
+            color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍪 Cookie Clicker</h1>
+            <p class="subtitle">Jacob's Bakery Adventure</p>
+            <div class="controls">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                    🌙 Dark Mode
+                </button>
+                <button class="reset-btn" id="resetBtn" aria-label="Reset game progress">
+                    🔄 Reset Game
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Game Section -->
+            <section class="game-section" aria-label="Main game area">
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Total Cookies</div>
+                        <div class="stat-value" id="cookieCount" aria-live="polite" aria-atomic="true">0</div>
+                    </div>
+                </div>
+
+                <button 
+                    class="cookie-button" 
+                    id="cookieBtn" 
+                    aria-label="Click to bake cookies. Current cookies: 0"
+                    title="Click to bake cookies (or press Space)"
+                >
+                    🍪
+                </button>
+
+                <div class="keyboard-hint">
+                    💡 Tip: Press <kbd>Space</kbd> to click faster!
+                </div>
+
+                <div class="cps-display">
+                    <div class="cps-label">Cookies Per Second</div>
+                    <div class="cps-value" id="cpsValue">0</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="status-message" id="statusMessage" role="status" aria-live="polite"></div>
+            </section>
+
+            <!-- Upgrades Section -->
+            <section class="upgrades-section" aria-label="Upgrades and power-ups">
+                <h2>🎁 Upgrades</h2>
+                <div class="upgrades-grid" id="upgradesGrid" role="region" aria-label="Available upgrades">
+                    <!-- Upgrades will be generated here -->
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>Built with ❤️ for Jacob's Bakery | Enjoy the cookie adventure!</p>
+        </footer>
+    </div>
+
+    <!-- Achievement Popup Template -->
+    <div id="achievementPopup" class="achievement-popup" style="display: none;" role="alert" aria-live="assertive">
+        <div class="achievement-title" id="achievementTitle"></div>
+        <div class="achievement-desc" id="achievementDesc"></div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            cookies: 0,
+            cookiesPerSecond: 0,
+            clickValue: 1,
+            upgrades: {
+                grandma: { name: 'Grandma', icon: '👵', cost: 10, owned: 0, cpsPerUnit: 0.1 },
+                farm: { name: 'Cookie Farm', icon: '🚜', cost: 100, owned: 0, cpsPerUnit: 1 },
+                factory: { name: 'Cookie Factory', icon: '🏭', cost: 1000, owned: 0, cpsPerUnit: 10 },
+                robot: { name: 'Robot Baker', icon: '🤖', cost: 10000, owned: 0, cpsPerUnit: 100 },
+                spaceship: { name: 'Space Bakery', icon: '🚀', cost: 100000, owned: 0, cpsPerUnit: 1000 },
+                multiplier: { name: 'Click Multiplier', icon: '⚡', cost: 500, owned: 0, effect: 'clickValue', value: 2 },
+            },
+            achievements: [],
+        };
+
+        // DOM Elements
+        const cookieBtn = document.getElementById('cookieBtn');
+        const cookieCount = document.getElementById('cookieCount');
+        const cpsValue = document.getElementById('cpsValue');
+        const upgradesGrid = document.getElementById('upgradesGrid');
+        const themeToggle = document.getElementById('themeToggle');
+        const resetBtn = document.getElementById('resetBtn');
+        const achievementPopup = document.getElementById('achievementPopup');
+        const statusMessage = document.getElementById('statusMessage');
+        const progressFill = document.getElementById('progressFill');
+
+        // Load game state from localStorage
+        function loadGame() {
+            const saved = localStorage.getItem('cookieClickerGame');
+            if (saved) {
+                const loaded = JSON.parse(saved);
+                Object.assign(gameState, loaded);
+            }
+            const savedTheme = localStorage.getItem('cookieClickerTheme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeToggle.textContent = '☀️ Light Mode';
+            }
+        }
+
+        // Save game state to localStorage
+        function saveGame() {
+            localStorage.setItem('cookieClickerGame', JSON.stringify(gameState));
+        }
+
+        // Update display
+        function updateDisplay() {
+            cookieCount.textContent = Math.floor(gameState.cookies).toLocaleString();
+            cpsValue.textContent = gameState.cookiesPerSecond.toFixed(1);
+            cookieBtn.setAttribute('aria-label', `Click to bake cookies. Current cookies: ${Math.floor(gameState.cookies).toLocaleString()}`);
+            
+            // Update progress bar
+            const secondProgress = (gameState.cookies % 1) * 100;
+            progressFill.style.width = secondProgress + '%';
+        }
+
+        // Click cookie
+        function clickCookie() {
+            gameState.cookies += gameState.clickValue;
+            updateDisplay();
+            createClickAnimation();
+            saveGame();
+        }
+
+        // Create click animation
+        function createClickAnimation() {
+            const animation = document.createElement('div');
+            animation.className = 'cookie-click-animation';
+            animation.textContent = '+' + gameState.clickValue;
+            animation.style.left = '50%';
+            animation.style.top = '50%';
+            animation.style.transform = 'translate(-50%, -50%)';
+            cookieBtn.appendChild(animation);
+            setTimeout(() => animation.remove(), 1000);
+        }
+
+        // Render upgrades
+        function renderUpgrades() {
+            upgradesGrid.innerHTML = '';
+            Object.entries(gameState.upgrades).forEach(([key, upgrade]) => {
+                const card = document.createElement('button');
+                card.className = 'upgrade-card';
+                
+                const canAfford = gameState.cookies >= upgrade.cost;
+                const isPurchased = upgrade.owned > 0;
+                
+                if (isPurchased) {
+                    card.classList.add('purchased');
+                } else if (!canAfford) {
+                    card.classList.add('disabled');
+                }
+
+                card.innerHTML = `
+                    <div class="upgrade-icon">${upgrade.icon}</div>
+                    <div class="upgrade-name">${upgrade.name}</div>
+                    <div class="upgrade-cost">${upgrade.owned > 0 ? `Owned: ${upgrade.owned}` : `Cost: ${upgrade.cost}`}</div>
+                `;
+
+                card.addEventListener('click', () => buyUpgrade(key));
+                card.setAttribute('aria-label', `${upgrade.name}. Cost: ${upgrade.cost} cookies. Owned: ${upgrade.owned}`);
+                
+                upgradesGrid.appendChild(card);
+            });
+        }
+
+        // Buy upgrade
+        function buyUpgrade(key) {
+            const upgrade = gameState.upgrades[key];
+            if (gameState.cookies >= upgrade.cost) {
+                gameState.cookies -= upgrade.cost;
+                upgrade.owned += 1;
+                
+                if (upgrade.effect === 'clickValue') {
+                    gameState.clickValue *= upgrade.value;
+                } else {
+                    gameState.cookiesPerSecond += upgrade.cpsPerUnit;
+                }
+
+                updateDisplay();
+                renderUpgrades();
+                saveGame();
+                showStatus(`Purchased ${upgrade.name}!`, 'success');
+                checkAchievements();
+            } else {
+                showStatus(`Not enough cookies! Need ${upgrade.cost - Math.floor(gameState.cookies)} more.`, 'error');
+            }
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message ${type}`;
+            setTimeout(() => {
+                statusMessage.textContent = '';
+                statusMessage.className = 'status-message';
+            }, 3000);
+        }
+
+        // Check achievements
+        function checkAchievements() {
+            const achievements = [
+                { id: 'first_click', condition: () => gameState.cookies >= 1, title: '🎉 First Cookie!', desc: 'Baked your first cookie!' },
+                { id: 'hundred', condition: () => gameState.cookies >= 100, title: '💯 Century', desc: 'Reached 100 cookies!' },
+                { id: 'thousand', condition: () => gameState.cookies >= 1000, title: '🎊 Thousand', desc: 'Reached 1,000 cookies!' },
+                { id: 'ten_thousand', condition: () => gameState.cookies >= 10000, title: '🏆 Ten Thousand', desc: 'Reached 10,000 cookies!' },
+                { id: 'grandma_lover', condition: () => gameState.upgrades.grandma.owned >= 5, title: '👵 Grandma Lover', desc: 'Owned 5 Grandmas!' },
+                { id: 'factory_owner', condition: () => gameState.upgrades.factory.owned >= 1, title: '🏭 Factory Owner', desc: 'Owned a Cookie Factory!' },
+            ];
+
+            achievements.forEach(achievement => {
+                if (!gameState.achievements.includes(achievement.id) && achievement.condition()) {
+                    gameState.achievements.push(achievement.id);
+                    showAchievement(achievement.title, achievement.desc);
+                }
+            });
+        }
+
+        // Show achievement popup
+        function showAchievement(title, desc) {
+            const popup = document.getElementById('achievementPopup');
+            document.getElementById('achievementTitle').textContent = title;
+            document.getElementById('achievementDesc').textContent = desc;
+            popup.style.display = 'block';
+            popup.classList.remove('hide');
+            
+            setTimeout(() => {
+                popup.classList.add('hide');
+                setTimeout(() => {
+                    popup.style.display = 'none';
+                }, 500);
+            }, 3000);
+        }
+
+        // Auto-generate cookies per second
+        function autoGenerate() {
+            gameState.cookies += gameState.cookiesPerSecond / 10; // Update 10 times per second
+            updateDisplay();
+        }
+
+        // Theme toggle
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            themeToggle.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+            localStorage.setItem('cookieClickerTheme', isDark ? 'dark' : 'light');
+        }
+
+        // Reset game
+        function resetGame() {
+            if (confirm('Are you sure you want to reset your progress? This cannot be undone!')) {
+                localStorage.removeItem('cookieClickerGame');
+                location.reload();
+            }
+        }
+
+        // Event listeners
+        cookieBtn.addEventListener('click', clickCookie);
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                clickCookie();
+            }
+        });
+        themeToggle.addEventListener('click', toggleTheme);
+        resetBtn.addEventListener('click', resetGame);
+
+        // Initialize
+        loadGame();
+        updateDisplay();
+        renderUpgrades();
+
+        // Auto-generate loop
+        setInterval(autoGenerate, 100);
+        setInterval(saveGame, 5000); // Auto-save every 5 seconds
+        setInterval(checkAchievements, 1000); // Check achievements every second
+    </script>
+</body>
+</html>
