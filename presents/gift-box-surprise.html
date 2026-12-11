@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holiday Gift Box Surprise</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #c41e3a 0%, #165b33 50%, #c41e3a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Snowflake animation */
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -10vh;
+            color: #ffffff;
+            font-size: 1.5em;
+            opacity: 0.8;
+            pointer-events: none;
+            animation: snowfall linear infinite;
+            z-index: 1;
+        }
+
+        .snowflake:nth-child(1) { left: 10%; animation-duration: 10s; animation-delay: 0s; }
+        .snowflake:nth-child(2) { left: 20%; animation-duration: 12s; animation-delay: 2s; }
+        .snowflake:nth-child(3) { left: 30%; animation-duration: 14s; animation-delay: 4s; }
+        .snowflake:nth-child(4) { left: 40%; animation-duration: 11s; animation-delay: 1s; }
+        .snowflake:nth-child(5) { left: 50%; animation-duration: 13s; animation-delay: 3s; }
+        .snowflake:nth-child(6) { left: 60%; animation-duration: 15s; animation-delay: 5s; }
+        .snowflake:nth-child(7) { left: 70%; animation-duration: 12s; animation-delay: 2.5s; }
+        .snowflake:nth-child(8) { left: 80%; animation-duration: 14s; animation-delay: 4.5s; }
+        .snowflake:nth-child(9) { left: 90%; animation-duration: 11s; animation-delay: 1.5s; }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        .title {
+            color: #ffffff;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+        }
+
+        /* Gift box styles */
+        .gift-box-wrapper {
+            perspective: 1000px;
+            margin: 0 auto;
+            max-width: 400px;
+        }
+
+        .gift-box {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease-out;
+        }
+
+        .gift-box.opened {
+            transform: rotateX(90deg);
+        }
+
+        /* Box lid */
+        .box-lid {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #c41e3a 0%, #a01830 100%);
+            border: 3px solid #8b0000;
+            border-radius: 10px;
+            top: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transform-style: preserve-3d;
+            transition: all 0.3s ease;
+        }
+
+        .box-lid:hover:not(.opened) {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .box-lid:focus-visible {
+            outline: 3px solid #ffd700;
+            outline-offset: 2px;
+        }
+
+        /* Ribbon */
+        .ribbon {
+            position: absolute;
+            width: 30px;
+            height: 200px;
+            background: linear-gradient(90deg, #ffd700 0%, #ffed4e 50%, #ffd700 100%);
+            top: 0;
+            left: 85px;
+            border-radius: 15px;
+            box-shadow: inset -2px 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .ribbon::before {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle at 30% 30%, #ffed4e, #ffd700);
+            border-radius: 50%;
+            top: -25px;
+            left: -10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .ribbon::after {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle at 30% 30%, #ffed4e, #ffd700);
+            border-radius: 50%;
+            bottom: -25px;
+            right: -10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Bow */
+        .bow {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            top: 70px;
+            left: 70px;
+            z-index: 5;
+        }
+
+        .bow-left, .bow-right {
+            position: absolute;
+            width: 30px;
+            height: 40px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 50%, #ffd700 100%);
+            border-radius: 50% 50% 50% 0;
+            top: 10px;
+        }
+
+        .bow-left {
+            left: 0;
+            transform: rotate(-45deg);
+            box-shadow: inset -2px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .bow-right {
+            right: 0;
+            transform: rotate(45deg);
+            box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .bow-center {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle at 30% 30%, #ffed4e, #ffd700);
+            border-radius: 50%;
+            top: 20px;
+            left: 20px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Box body */
+        .box-body {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #165b33 0%, #0d3d1f 100%);
+            border: 3px solid #0a2614;
+            border-radius: 10px;
+            top: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            transform: rotateX(-90deg);
+            transform-origin: top center;
+        }
+
+        /* Confetti animation */
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(300px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .confetti-piece {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+
+        /* Message styles */
+        .message-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 350px;
+            border: 3px solid #ffd700;
+        }
+
+        .message-box h2 {
+            color: #c41e3a;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-box p {
+            color: #333;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .message-box .emoji {
+            font-size: 2rem;
+            margin: 0 5px;
+        }
+
+        /* Button styles */
+        .open-button {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .open-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .open-button:active {
+            transform: translateY(0);
+        }
+
+        .open-button:focus-visible {
+            outline: 3px solid #c41e3a;
+            outline-offset: 2px;
+        }
+
+        .reset-button {
+            background: linear-gradient(135deg, #165b33 0%, #0d3d1f 100%);
+            color: #ffffff;
+            border: 2px solid #ffd700;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .reset-button.show {
+            display: inline-block;
+        }
+
+        .reset-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .reset-button:focus-visible {
+            outline: 3px solid #ffd700;
+            outline-offset: 2px;
+        }
+
+        /* Accessibility: Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            .snowflake,
+            .gift-box,
+            .box-lid,
+            .confetti-piece,
+            .open-button,
+            .reset-button {
+                animation: none !important;
+                transition: none !important;
+            }
+
+            .gift-box.opened {
+                transform: none;
+            }
+
+            .box-lid:hover:not(.opened) {
+                transform: none;
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .title {
+                font-size: 1.8rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .gift-box,
+            .box-lid,
+            .box-body {
+                width: 160px;
+                height: 160px;
+            }
+
+            .ribbon {
+                width: 24px;
+                height: 160px;
+                left: 68px;
+            }
+
+            .bow {
+                width: 50px;
+                height: 50px;
+                top: 55px;
+                left: 55px;
+            }
+
+            .bow-left, .bow-right {
+                width: 25px;
+                height: 35px;
+            }
+
+            .bow-center {
+                width: 16px;
+                height: 16px;
+                top: 17px;
+                left: 17px;
+            }
+
+            .message-box {
+                padding: 20px;
+            }
+
+            .message-box h2 {
+                font-size: 1.4rem;
+            }
+
+            .message-box p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Snowflakes -->
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❄</div>
+
+    <main class="container">
+        <h1 class="title">Your Holiday Gift Awaits!</h1>
+
+        <div class="gift-box-wrapper">
+            <div class="gift-box" id="giftBox">
+                <!-- Box Lid -->
+                <div class="box-lid" id="boxLid" role="button" tabindex="0" aria-label="Click to open gift box" aria-pressed="false">
+                    <div class="ribbon"></div>
+                    <div class="bow">
+                        <div class="bow-left"></div>
+                        <div class="bow-right"></div>
+                        <div class="bow-center"></div>
+                    </div>
+                </div>
+
+                <!-- Box Body with Message -->
+                <div class="box-body">
+                    <div class="message-box">
+                        <h2>Merry Christmas! <span class="emoji">🎄</span></h2>
+                        <p>Thank you for being part of this wonderful journey. May your holidays be filled with joy, laughter, and cherished moments with loved ones.</p>
+                        <p>Wishing you a magical season! <span class="emoji">✨</span> <span class="emoji">🎅</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="open-button" id="openButton" aria-label="Open the gift box">Open Gift</button>
+        <button class="reset-button" id="resetButton" aria-label="Close the gift box and reset">Close Gift</button>
+    </main>
+
+    <script>
+        const giftBox = document.getElementById('giftBox');
+        const boxLid = document.getElementById('boxLid');
+        const openButton = document.getElementById('openButton');
+        const resetButton = document.getElementById('resetButton');
+        let isOpen = false;
+
+        // Function to create confetti
+        function createConfetti() {
+            const colors = ['#c41e3a', '#165b33', '#ffd700', '#ffffff', '#ff69b4'];
+            const confettiCount = 50;
+
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.innerHTML = `<div class="confetti-piece" style="background-color: ${colors[Math.floor(Math.random() * colors.length)]}; left: ${Math.random() * 100}%; animation-delay: ${Math.random() * 0.3}s;"></div>`;
+                document.body.appendChild(confetti);
+
+                // Remove confetti after animation
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        // Function to open the gift
+        function openGift() {
+            if (!isOpen) {
+                isOpen = true;
+                giftBox.classList.add('opened');
+                boxLid.setAttribute('aria-pressed', 'true');
+                openButton.style.display = 'none';
+                resetButton.classList.add('show');
+                createConfetti();
+            }
+        }
+
+        // Function to close the gift
+        function closeGift() {
+            isOpen = false;
+            giftBox.classList.remove('opened');
+            boxLid.setAttribute('aria-pressed', 'false');
+            openButton.style.display = 'inline-block';
+            resetButton.classList.remove('show');
+        }
+
+        // Event listeners
+        openButton.addEventListener('click', openGift);
+        boxLid.addEventListener('click', openGift);
+        resetButton.addEventListener('click', closeGift);
+
+        // Keyboard support for box lid
+        boxLid.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openGift();
+            }
+        });
+
+        // Keyboard support for buttons
+        openButton.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openGift();
+            }
+        });
+
+        resetButton.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                closeGift();
+            }
+        });
+    </script>
+</body>
+</html>
