@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Clicker Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .stats-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 1rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .cookie-button {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: none;
+            background: radial-gradient(circle at 30% 30%, #ffd89b, #d4a574);
+            cursor: pointer;
+            font-size: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(212, 165, 116, 0.4), inset -2px -2px 5px rgba(0, 0, 0, 0.1);
+            transition: all 0.1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cookie-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(212, 165, 116, 0.5), inset -2px -2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .cookie-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 5px 15px rgba(212, 165, 116, 0.3), inset 2px 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .cookie-button:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: 3px;
+        }
+
+        .floating-text {
+            position: absolute;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #667eea;
+            pointer-events: none;
+            animation: float-up 1s ease-out forwards;
+        }
+
+        @keyframes float-up {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-60px) scale(1.2);
+            }
+        }
+
+        .reset-button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .reset-button:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .reset-button:active {
+            transform: translateY(0);
+        }
+
+        .reset-button:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        .cookie-counter {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .cps-display {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .cookie-button {
+                width: 120px;
+                height: 120px;
+                font-size: 2.5rem;
+            }
+
+            .stat-value {
+                font-size: 1.2rem;
+            }
+
+            .cookie-counter {
+                font-size: 1.5rem;
+            }
+        }
+
+        .instructions {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .instructions strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍪 Cookie Clicker</h1>
+        <p class="subtitle">Click to earn cookies!</p>
+
+        <div class="instructions">
+            <strong>How to play:</strong> Click the cookie to earn cookies. Watch your total grow!
+        </div>
+
+        <div class="stats-section">
+            <div class="stat-item">
+                <span class="stat-label">Total Cookies:</span>
+                <span class="stat-value" id="totalCookies" aria-live="polite" aria-label="Total cookies earned">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Clicks:</span>
+                <span class="stat-value" id="clickCount" aria-live="polite" aria-label="Total clicks">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Avg per Click:</span>
+                <span class="stat-value" id="avgPerClick" aria-live="polite" aria-label="Average cookies per click">0</span>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="cookie-counter" id="cookieDisplay" aria-label="Current cookies">0 🍪</div>
+            <button 
+                class="cookie-button" 
+                id="cookieBtn" 
+                aria-label="Click to earn cookies. Current cookies: 0"
+                type="button"
+            >
+                🍪
+            </button>
+            <div class="cps-display" id="cpsDisplay" aria-live="polite">Cookies per second: 0</div>
+        </div>
+
+        <button class="reset-button" id="resetBtn" type="button" aria-label="Reset game and start over">
+            Reset Game
+        </button>
+    </div>
+
+    <script>
+        // Game state
+        let gameState = {
+            cookies: 0,
+            clicks: 0,
+            totalCookies: 0,
+            startTime: Date.now(),
+            lastUpdateTime: Date.now()
+        };
+
+        // DOM elements
+        const cookieBtn = document.getElementById('cookieBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const cookieDisplay = document.getElementById('cookieDisplay');
+        const totalCookiesDisplay = document.getElementById('totalCookies');
+        const clickCountDisplay = document.getElementById('clickCount');
+        const avgPerClickDisplay = document.getElementById('avgPerClick');
+        const cpsDisplay = document.getElementById('cpsDisplay');
+
+        // Load game state from localStorage
+        function loadGameState() {
+            const saved = localStorage.getItem('cookieClickerState');
+            if (saved) {
+                const loaded = JSON.parse(saved);
+                gameState.cookies = loaded.cookies || 0;
+                gameState.clicks = loaded.clicks || 0;
+                gameState.totalCookies = loaded.totalCookies || 0;
+                gameState.startTime = loaded.startTime || Date.now();
+            }
+        }
+
+        // Save game state to localStorage
+        function saveGameState() {
+            localStorage.setItem('cookieClickerState', JSON.stringify({
+                cookies: gameState.cookies,
+                clicks: gameState.clicks,
+                totalCookies: gameState.totalCookies,
+                startTime: gameState.startTime
+            }));
+        }
+
+        // Update display
+        function updateDisplay() {
+            cookieDisplay.textContent = `${gameState.cookies} 🍪`;
+            totalCookiesDisplay.textContent = gameState.totalCookies.toLocaleString();
+            clickCountDisplay.textContent = gameState.clicks.toLocaleString();
+
+            // Calculate average per click
+            const avgPerClick = gameState.clicks > 0 
+                ? (gameState.totalCookies / gameState.clicks).toFixed(2)
+                : 0;
+            avgPerClickDisplay.textContent = avgPerClick;
+
+            // Calculate cookies per second
+            const elapsedSeconds = (Date.now() - gameState.startTime) / 1000;
+            const cps = elapsedSeconds > 0 
+                ? (gameState.totalCookies / elapsedSeconds).toFixed(2)
+                : 0;
+            cpsDisplay.textContent = `Cookies per second: ${cps}`;
+
+            // Update button aria-label
+            cookieBtn.setAttribute('aria-label', `Click to earn cookies. Current cookies: ${gameState.cookies}`);
+        }
+
+        // Create floating text animation
+        function createFloatingText(x, y, text) {
+            const floatingText = document.createElement('div');
+            floatingText.className = 'floating-text';
+            floatingText.textContent = text;
+            floatingText.style.left = x + 'px';
+            floatingText.style.top = y + 'px';
+            cookieBtn.parentElement.appendChild(floatingText);
+
+            setTimeout(() => {
+                floatingText.remove();
+            }, 1000);
+        }
+
+        // Handle cookie click
+        function handleCookieClick(event) {
+            const cookiesEarned = 1;
+            gameState.cookies += cookiesEarned;
+            gameState.totalCookies += cookiesEarned;
+            gameState.clicks += 1;
+
+            // Create floating text at click position
+            const rect = cookieBtn.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            createFloatingText(x, y, `+${cookiesEarned}`);
+
+            updateDisplay();
+            saveGameState();
+        }
+
+        // Handle reset
+        function handleReset() {
+            if (confirm('Are you sure you want to reset your game? This cannot be undone.')) {
+                gameState = {
+                    cookies: 0,
+                    clicks: 0,
+                    totalCookies: 0,
+                    startTime: Date.now(),
+                    lastUpdateTime: Date.now()
+                };
+                localStorage.removeItem('cookieClickerState');
+                updateDisplay();
+            }
+        }
+
+        // Event listeners
+        cookieBtn.addEventListener('click', handleCookieClick);
+        resetBtn.addEventListener('click', handleReset);
+
+        // Keyboard support for cookie button
+        cookieBtn.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                handleCookieClick(event);
+            }
+        });
+
+        // Initialize
+        loadGameState();
+        updateDisplay();
+    </script>
+</body>
+</html>
